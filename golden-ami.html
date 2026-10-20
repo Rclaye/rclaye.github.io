@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden AMI Pipeline | Richard Claye</title>
+<meta name="description" content="Case study: Packer golden AMI pipeline with cross-account sharing and Amazon Inspector scanning.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html#home"><b>RC</b> Richard Claye</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="index.html#projects">← All projects</a></li>
+    <li><a href="clixx.html">Clixx overview</a></li>
+    <li><a href="https://github.com/Rclaye/CLIXX-AMI-BUILD">Repository</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Hire me</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<main id="main" class="wrap doc">
+<a class="crumb" href="index.html#projects">‹ Projects / Golden AMI</a><br><span class="eyebrow">Case study</span>
+<h1>Golden AMI pipeline: <span class="grad">build, share, scan</span></h1>
+<p class="lead">Packer, Terraform, Jenkins and Amazon Inspector turn a base image into a versioned, shared, vulnerability-scanned AMI.</p>
+<div class="clone"><code>git clone https://github.com/Rclaye/CLIXX-AMI-BUILD.git</code><button type="button" class="copy" data-copy="git clone https://github.com/Rclaye/CLIXX-AMI-BUILD.git">Copy</button></div>
+<div class="btns"><a class="btn dark" href="https://github.com/Rclaye/CLIXX-AMI-BUILD">View repository →</a><a class="btn" href="clixx.html">Clixx overview</a></div>
+
+<h2>Overview</h2>
+<p>A pipeline that builds a versioned machine image with Packer, shares it across AWS accounts, launches an instance from it with Terraform, and scans that instance with Amazon Inspector before anything is destroyed.</p>
+<h2>Pipeline flow</h2>
+<div class="diagram"><svg viewBox="0 0 760 260" role="img" aria-label="Architecture flow diagram"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><g text-anchor="middle"><rect class="bx" x="20" y="100" width="110" height="60" rx="10" style="stroke:var(--accent)"/><text class="t" x="75.0" y="128.0">Approval</text><text class="s" x="75.0" y="146.0">start gate</text><rect class="bx" x="180" y="100" width="120" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="240.0" y="128.0">Packer</text><text class="s" x="240.0" y="146.0">AMI build</text><rect class="bx" x="350" y="100" width="120" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="410.0" y="128.0">Terraform</text><text class="s" x="410.0" y="146.0">init + plan</text><rect class="bx" x="520" y="30" width="220" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="630.0" y="58.0">Deploy app on new AMI</text><text class="s" x="630.0" y="76.0">instance from image</text><rect class="bx" x="520" y="170" width="220" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="630.0" y="198.0">Inspector scan</text><text class="s" x="630.0" y="216.0">vulnerability report</text></g><g class="ar" marker-end="url(#a)"><path d="M130 130 H180"/><path d="M300 130 H350"/><path d="M470 115 L520 65"/><path d="M470 145 L520 195"/><path d="M630 90 V170"/></g></svg></div>
+<h2>How it works</h2>
+<table><tr><th>Step</th><th>Detail</th></tr><tr><td>Source image</td><td>Latest Amazon Linux 2 AMI found by filter, built on a small instance</td></tr><tr><td>Build</td><td>Packer <code>amazon-ebs</code> builder; shell and file provisioners install the application dependencies and a public key</td></tr><tr><td>Versioning</td><td>AMI named <code>clixx-ami-N</code> from the Jenkins build number</td></tr><tr><td>Sharing</td><td>AMI and snapshots shared to the target accounts through <code>ami_users</code> and <code>snapshot_users</code></td></tr><tr><td>Validation</td><td>Terraform launches an instance from the new AMI; an Inspector assessment is installed and run against it</td></tr><tr><td>Notifications</td><td>Slack messages at each stage: start, AMI success, deploy, scan, destroy</td></tr></table>
+<h2>Jenkins stages</h2>
+<ol class="seq"><li>Initial approval gate</li><li>Packer AMI build</li><li>Terraform init</li><li>Terraform plan</li><li>Build infrastructure and deploy the application</li><li>Run vulnerability scan</li><li>Destroy infrastructure (on request)</li></ol>
+<h2>Design decisions</h2>
+<ul><li><strong>Immutable images.</strong> Fixes ship as a new AMI, not by patching running servers.</li><li><strong>Scan before trust.</strong> Every image is launched and assessed before it is promoted.</li><li><strong>Share, don't copy.</strong> One build in a central account, shared to consuming accounts.</li></ul>
+<h2>Evidence</h2>
+<div class="shots">
+<figure class="fig"><img src="assets/evidence/jenkins-packer-inspector-stage-view.png" alt="Jenkins stage view: Packer build, Terraform, instance build, vulnerability scan and report" loading="lazy"><figcaption>Golden AMI pipeline: build, launch, scan, report (earlier build)</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/inspector-assessment-runs.png" alt="Amazon Inspector assessment runs" loading="lazy"><figcaption>Amazon Inspector assessment runs on built images</figcaption></figure>
+</div>
+<h2>Next steps</h2>
+<ul><li>Add CIS hardening and compliance checks as a promotion gate.</li><li>Encrypt boot volumes (currently unencrypted in the template).</li><li>Fail the pipeline on high-severity Inspector findings.</li></ul>
+
+<h2 id="run-it">Run it yourself</h2>
+<ol class="seq">
+<li>Install Packer and Terraform on the Jenkins server and register Terraform in <em>Global Tool Configuration</em>.</li>
+<li>Set the account IDs that should receive the AMI in the Packer variables.</li>
+<li>Create a Jenkins pipeline job pointing at <code>images/Jenkinsfile</code> and add your Slack and AWS credentials.</li>
+<li>Run the job: approve the start, wait for the AMI, review the plan, then let Inspector scan the launched instance.</li>
+<li>Destroy the test infrastructure when the report is clean.</li>
+</ol>
+<pre><code>cd images
+packer build -var "ami_name=clixx-ami-1" image.pkr.hcl</code></pre>
+<p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clixx Platform Case Study | Richard Claye</title>
+<meta name="description" content="Case study: the Clixx retail application evolved from a monolith on EC2 to ECS and a Terraform-built Kubernetes cluster with Jenkins pipelines.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html#home"><b>RC</b> Richard Claye</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="index.html#projects">← All projects</a></li>
+    <li><a href="https://github.com/rclaye">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Hire me</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+
+<main id="main" class="wrap doc">
+<a class="crumb" href="index.html#projects">‹ Projects / Clixx</a><br><span class="eyebrow">Case study · Featured project</span>
+<h1>Clixx <span class="grad">Platform Evolution</span></h1>
+<p class="lead">One retail application (WordPress/WooCommerce), three generations of platform: a monolith on EC2 behind an ALB, a containerised ECS build, and a Kubernetes cluster provisioned by Terraform and delivered through a governed Jenkins pipeline.</p>
+
+<h2>Platform at a glance</h2>
+<table>
+<tr><th>Capability</th><th>Implementation</th></tr>
+<tr><td>Infrastructure</td><td>Terraform, with a modular layout (VPC, compute, database, load balancer, storage) and dev / staging / prod variable files</td></tr>
+<tr><td>Compute (Gen 1)</td><td>EC2 Auto Scaling Group from a baked AMI, behind an Application Load Balancer, with bastion access</td></tr>
+<tr><td>Compute (Gen 2)</td><td>Amazon ECS build of the containerised application</td></tr>
+<tr><td>Compute (Gen 3)</td><td>Kubernetes cluster on EC2 (1 control-plane node plus workers), bootstrapped with Terraform and user-data scripts</td></tr>
+<tr><td>Images</td><td>Docker image stored in Amazon ECR</td></tr>
+<tr><td>Data</td><td>Amazon RDS MySQL restored from snapshot; Amazon EFS for shared content</td></tr>
+<tr><td>Delivery</td><td>Kustomize base and overlays; Horizontal Pod Autoscaler in prod</td></tr>
+<tr><td>CI/CD</td><td>Jenkins parameterised pipeline: lint, validate, security scan, cost estimate, plan, approval, apply/destroy</td></tr>
+<tr><td>DNS / TLS</td><td>Route 53 records and ACM certificates for the application and Grafana</td></tr>
+<tr><td>Observability</td><td>Prometheus and Grafana installed during cluster bootstrap</td></tr>
+</table>
+
+<h2>Design focus</h2>
+<ul>
+<li><strong>Environment parity</strong> – one codebase, dev/staging/prod selected by tfvars and Kustomize overlays.</li>
+<li><strong>Safe change</strong> – every apply passes lint, validation, security scan and a manual approval gate.</li>
+<li><strong>Remote state</strong> – Terraform state in S3, separate key per environment.</li>
+<li><strong>Repeatability</strong> – the whole stack can be created and destroyed from a pipeline run.</li>
+</ul>
+
+<h2>Architecture</h2>
+<div class="diagram">
+<svg viewBox="0 0 760 300" role="img" aria-label="Pipeline flow: Git to Jenkins to Terraform to AWS, with the application image from ECR deployed to Kubernetes via Kustomize">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs>
+<g text-anchor="middle">
+<rect class="bx" x="20" y="115" width="110" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="75" y="150">Git repo</text>
+<rect class="bx" x="200" y="115" width="130" height="60" rx="10" style="stroke:var(--accent)"/><text class="t" x="265" y="143">Jenkins</text><text class="s" x="265" y="162">gates + approval</text>
+<rect class="bx" x="410" y="30" width="150" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="485" y="65">Terraform</text>
+<rect class="bx" x="410" y="200" width="150" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="485" y="235">Kustomize deploy</text>
+<rect class="bx" x="620" y="30" width="120" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="680" y="55">VPC, RDS, EFS</text><text class="s" x="680" y="75">Route 53, ACM</text>
+<rect class="bx" x="620" y="200" width="120" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="680" y="225">K8s cluster</text><text class="s" x="680" y="245">image from ECR</text>
+</g>
+<g class="ar" marker-end="url(#a)"><path d="M130 145 H200"/><path d="M330 130 L410 70"/><path d="M330 160 L410 220"/><path d="M560 60 H620"/><path d="M560 230 H620"/></g>
+</svg>
+</div>
+<p class="note">Simplified view of the Kubernetes pipeline. Replace with your own exported diagram in <code>assets/</code> if you have one.</p>
+
+<h2>Evolution</h2>
+<table>
+<tr><th>Stage</th><th>What it proved</th></tr>
+<tr><td>Monolith on EC2</td><td>Baked AMI, Auto Scaling Group, ALB with HTTPS, RDS restored from snapshot, EFS-backed content</td></tr>
+<tr><td>Modular Terraform</td><td>Refactored into reusable modules with dev, staging and prod environments</td></tr>
+<tr><td>ECS</td><td>Containerised the application and ran it on Amazon ECS</td></tr>
+<tr><td>Kubernetes</td><td>Self-built cluster, ECR images, Kustomize overlays, HPA, Prometheus and Grafana</td></tr>
+</table>
+
+<h2>Environments</h2>
+<table>
+<tr><th>Environment</th><th>Worker nodes</th><th>App replicas</th><th>Autoscaling</th></tr>
+<tr><td>dev</td><td>1</td><td>1</td><td>–</td></tr>
+<tr><td>staging</td><td>2</td><td>2</td><td>–</td></tr>
+<tr><td>prod</td><td>3</td><td>3</td><td>HPA: min 3, max 20, target 60% CPU</td></tr>
+</table>
+<p class="note">These figures come from the repo's tfvars and Kustomize overlays (what the code deploys by default). Add the values from your live run if they differ.</p>
+
+<h2>Pipeline governance</h2>
+<ol class="seq">
+<li>Checkout and validate parameters (environment, apply or destroy)</li>
+<li>Pre-flight in parallel: Terraform lint, validate, security scan, cost estimate</li>
+<li>Initialise against the S3 backend</li>
+<li>Plan and publish the plan for review</li>
+<li>Manual approval gate</li>
+<li>Apply, then post-deploy validation and health check</li>
+<li>Controlled destroy path for teardown</li>
+</ol>
+
+<h2>Recovery validation</h2>
+<p>I ran a full recovery exercise on <strong>February 15, 2025</strong>. The database was restored from an RDS snapshot at run time. EFS content was either restored or an existing persistent file system was reattached, so shared content survives rebuilds.</p>
+<table>
+<tr><th>Outcome</th><th>Result</th></tr>
+<tr><td>Worker nodes in the run</td><td>12</td></tr>
+<tr><td>Media files verified</td><td>92 <span class="pill">SAMPLE</span></td></tr>
+<tr><td>Live replicas / HPA</td><td>2 replicas, HPA min 2 / max 6 <span class="pill">SAMPLE</span></td></tr>
+<tr><td>Public endpoints</td><td>https://ecs.stack-claye.com, https://grafana.stack-claye.com <span class="pill">UNVERIFIED</span></td></tr>
+</table>
+<p class="note"><strong>Placeholder values:</strong> rows tagged SAMPLE use example figures and UNVERIFIED rows come from the repo README. Replace them with numbers from your live run, then delete the tags.</p>
+
+<h2>Related case studies</h2>
+<table>
+<tr><th>Project</th><th>Focus</th></tr>
+<tr><td><a href="kubernetes.html">Kubernetes on AWS pipeline</a></td><td>kubeadm cluster, Kustomize overlays, HPA</td></tr>
+<tr><td><a href="ecs.html">Clixx on Amazon ECS</a></td><td>Packer AMI, ECS service, cross-account deploy</td></tr>
+<tr><td><a href="golden-ami.html">Golden AMI pipeline</a></td><td>Cross-account AMI sharing, Inspector scan</td></tr>
+<tr><td><a href="image-pipeline.html">Container image pipeline</a></td><td>SonarQube, Docker, Ansible, ECR</td></tr>
+<tr><td><a href="networking.html">Multi-AZ network architecture</a></td><td>12-subnet VPC, NAT per AZ</td></tr>
+</table>
+
+<h2>Lessons learned</h2>
+<ul>
+<li>Persist data (EFS, RDS snapshots) outside the cluster lifecycle so compute stays disposable.</li>
+<li>Gate destructive actions behind approval and keep destroy a separate, explicit pipeline path.</li>
+<li>Self-managed Kubernetes teaches the control plane; the natural next step is managed EKS with GitOps (Argo CD) for application delivery.</li>
+</ul>
+
+<h2>Operational evidence</h2>
+<div class="shots">
+<figure class="fig"><img src="assets/evidence/jenkins-terraform-stage-view.png" alt="Jenkins stage view: checkout, initial approval, terraform init, plan, final approval, apply" loading="lazy"><figcaption>Jenkins Terraform pipeline with two approval gates</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/jenkins-packer-inspector-stage-view.png" alt="Jenkins stage view: Packer AMI build, Terraform, instance build, vulnerability scan and report" loading="lazy"><figcaption>Golden AMI pipeline: build, launch, scan, report</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/jenkinsfile-terraform.png" alt="Jenkinsfile with a terraform init stage and tool path helper" loading="lazy"><figcaption>Jenkinsfile using the Terraform tool plugin</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/inspector-assessment-runs.png" alt="Amazon Inspector assessment runs marked analysis complete" loading="lazy"><figcaption>Amazon Inspector assessment runs on built images</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/kubectl-kube-system-pods.png" alt="kubectl get pods in kube-system showing control plane, kube-proxy and weave-net pods running on the master and two workers" loading="lazy"><figcaption>Control plane and add-on pods running across 1 master and 2 workers</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/kubectl-scale-deployment.png" alt="kubectl scale deployment from 2 to 4 replicas and back to 2" loading="lazy"><figcaption>Manual scaling test: 2 to 4 to 2 replicas</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/clixx-storefront.png" alt="Clixx Retail storefront homepage served from the cluster" loading="lazy"><figcaption>Clixx storefront served by the cluster (address and domain redacted)</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/grafana-alertmanager-dashboard.png" alt="Grafana Alertmanager overview dashboard backed by Prometheus" loading="lazy"><figcaption>Grafana dashboard backed by Prometheus (reference install from the course guide)</figcaption></figure>
+</div>
+<p class="note">Jenkins and Inspector captures are from an earlier build of the pipeline, and the Grafana capture comes from the course guide rather than my own cluster. Names, hostnames and addresses have been removed. Replace with current captures as they are taken.</p>
+
+<p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="site.js"></script>
+</body>
+</html>

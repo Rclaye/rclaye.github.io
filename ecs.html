@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECS Pipeline | Richard Claye</title>
+<meta name="description" content="Case study: Clixx on Amazon ECS with a Packer-built AMI, Terraform and a Jenkins pipeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html#home"><b>RC</b> Richard Claye</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="index.html#projects">← All projects</a></li>
+    <li><a href="clixx.html">Clixx overview</a></li>
+    <li><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">Repository</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Hire me</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<main id="main" class="wrap doc">
+<a class="crumb" href="index.html#projects">‹ Projects / ECS</a><br><span class="eyebrow">Case study</span>
+<h1>Clixx on Amazon ECS, <span class="grad">automated end to end</span></h1>
+<p class="lead">From a tested Docker image to a live ECS service: Packer bakes the AMI, Terraform builds the platform, and Jenkins runs it across accounts.</p>
+<div class="clone"><code>git clone https://github.com/Rclaye/CLIXX_ECS_PIPELINE.git</code><button type="button" class="copy" data-copy="git clone https://github.com/Rclaye/CLIXX_ECS_PIPELINE.git">Copy</button></div>
+<div class="btns"><a class="btn dark" href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">View repository →</a><a class="btn" href="clixx.html">Clixx overview</a></div>
+
+<h2>Overview</h2>
+<p>This project containerised the Clixx retail application and moved it onto Amazon ECS in three phases: build and test the Docker image, run ECS locally from Terraform to learn the moving parts, then automate everything in Jenkins with a custom Packer-built AMI.</p>
+<h2>Three phases</h2>
+<table><tr><th>Phase</th><th>What it did</th></tr><tr><td>1 · Image pipeline</td><td>SonarQube scan, Docker build, Ansible-provisioned test database, push to ECR. Output: a tested image with an entrypoint script.</td></tr><tr><td>2 · Local ECS deployment</td><td><code>terraform apply</code> builds VPC, RDS and a load balancer, then an ECS cluster pulls the ECR image. Uses the AWS ECS-optimised AMI.</td></tr><tr><td>3 · Jenkins ECS pipeline</td><td>Packer builds a versioned ECS AMI, then Terraform init, plan and apply deploy the full stack to the live site.</td></tr></table>
+<h2>Architecture</h2>
+<div class="diagram"><svg viewBox="0 0 760 260" role="img" aria-label="Architecture flow diagram"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><g text-anchor="middle"><rect class="bx" x="20" y="100" width="110" height="60" rx="10" style="stroke:var(--accent)"/><text class="t" x="75.0" y="135.0">Jenkins</text><rect class="bx" x="190" y="100" width="120" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="250.0" y="128.0">Packer</text><text class="s" x="250.0" y="146.0">custom ECS AMI</text><rect class="bx" x="370" y="100" width="120" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="430.0" y="128.0">Terraform</text><text class="s" x="430.0" y="146.0">plan + apply</text><rect class="bx" x="550" y="30" width="190" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="645.0" y="58.0">VPC + RDS + NLB</text><text class="s" x="645.0" y="76.0">12-subnet network</text><rect class="bx" x="550" y="170" width="190" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="645.0" y="198.0">ECS cluster</text><text class="s" x="645.0" y="216.0">ASG, tasks, service</text></g><g class="ar" marker-end="url(#a)"><path d="M130 130 H190"/><path d="M310 130 H370"/><path d="M490 115 L550 65"/><path d="M490 145 L550 195"/><path d="M645 90 V170"/></g></svg></div>
+<h2>What Terraform provisions</h2>
+<table><tr><th>Area</th><th>Resources</th></tr><tr><td>Network</td><td>VPC with a 12-subnet, multi-AZ design, internet gateway, NAT, route tables (see the <a href="networking.html">networking case study</a>)</td></tr><tr><td>Data</td><td>RDS MySQL instance, parameter group, subnet groups, snapshot copy</td></tr><tr><td>Load balancing</td><td>Network load balancer, listeners, target group</td></tr><tr><td>Compute</td><td>ECS cluster, capacity provider, Auto Scaling group and launch template, task definition and service</td></tr><tr><td>DNS and config</td><td>Route 53 records, 19 SSM parameters for configuration</td></tr><tr><td>Governance</td><td>IAM roles and instance profiles, CloudTrail, encrypted S3 bucket for logs</td></tr></table>
+<h2>Why a custom AMI</h2>
+<p>Looking up the latest ECS-optimised AMI at plan time made runs unpredictable and left no record of what was used. Packer now builds from that AMI, pre-installs the CloudWatch Logs agent, and names the result <code>clixx-ami-BUILD_NUMBER</code>. Jenkins passes the new AMI ID into Terraform as a variable, with a fallback to the AWS AMI when none is supplied.</p>
+<table><tr><th>Aspect</th><th>Local deployment</th><th>Jenkins pipeline</th></tr><tr><td>AMI source</td><td>AWS ECS-optimised AMI (lookup)</td><td>Packer-built custom AMI</td></tr><tr><td>Versioning</td><td>None</td><td><code>clixx-ami-BUILD_NUMBER</code></td></tr><tr><td>State</td><td>Local <code>terraform.tfstate</code></td><td>Remote S3 backend</td></tr><tr><td>Credentials</td><td>AWS CLI profile</td><td>Jenkins credentials, cross-account role</td></tr><tr><td>Trigger</td><td>Manual apply</td><td>Git push webhook or manual build</td></tr><tr><td>Teardown</td><td>Manual destroy</td><td>Prompted destroy after the run</td></tr></table>
+<h2>Pipeline stages</h2>
+<ol class="seq"><li>Initialise: runner name and apply or destroy choice</li><li>Build AMI with Packer</li><li>Terraform init</li><li>Terraform plan with the new AMI ID</li><li>Terraform apply: network, database, ECS cluster, ECR image pull</li><li>Optional cleanup: scale down ECS and destroy</li></ol>
+<p>Jenkins runs in an automation account and assumes a role into the development account to deploy, the same cross-account pattern used by the image pipeline.</p>
+<h2>Lessons learned</h2>
+<ul><li>Bake what you can into the image; keep boot-time user data small.</li><li>Pass build outputs (AMI IDs) as explicit variables so every run is traceable.</li><li>Do the first deployment by hand to understand each component before automating it.</li></ul>
+<h2>Evidence</h2>
+<div class="shots">
+<figure class="fig"><img src="assets/evidence/jenkins-packer-inspector-stage-view.png" alt="Jenkins stage view of an AMI build pipeline" loading="lazy"><figcaption>Jenkins stage view for the AMI pipeline (earlier build)</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/clixx-storefront.png" alt="Clixx Retail storefront" loading="lazy"><figcaption>Clixx storefront (address and domain redacted)</figcaption></figure>
+</div>
+
+<h2 id="run-it">Run it yourself</h2>
+<p>Do it in the same order as the project: image first, then the platform.</p>
+<ol class="seq">
+<li>Run the <a href="image-pipeline.html">image pipeline</a> so a tested Clixx image is in ECR.</li>
+<li>Store your Terraform variable file as a Jenkins credential (target account ID, role name, database settings).</li>
+<li>Start the ECS pipeline, enter your name as the runner and choose <em>Apply</em>.</li>
+<li>Packer builds <code>clixx-ami-N</code>; Jenkins passes the AMI ID to Terraform as <code>ecs_ami_id</code>.</li>
+<li>Review the plan and approve. The ECS service pulls the image and the site comes up behind the load balancer.</li>
+<li>When finished, run the cleanup step to scale down and destroy.</li>
+</ol>
+<pre><code>terraform plan   -var="ecs_ami_id=ami-0123456789abcdef0"   -var-file="terraform.tfvars" -out=tfplan
+terraform apply tfplan</code></pre>
+<p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="site.js"></script>
+</body>
+</html>
