@@ -54,7 +54,7 @@
 <p class="status">Status: Accepted</p>
 <h3>Context</h3><p>A managed control plane hides how nodes join, how the CNI fits and what the API server needs.</p>
 <h3>Decision</h3><p>Run a self-managed cluster on EC2 (kubeadm, containerd, Weave Net), bootstrapped from user data.</p>
-<h3>Consequences</h3><p>I learned the control plane in detail. It is a single control-plane node, registry credentials must be refreshed by hand, and it is not production-grade. EKS is the next step.</p>
+<h3>Consequences</h3><p>I learned the control plane in detail. It is a single control-plane node, registry credentials must be refreshed by a cron job every 6 hours, and it is not production-grade. EKS is the next step.</p>
 </section>
 <section class="adr" id="adr-004">
 <h2><span class="num">ADR-004</span> Use Kustomize overlays for per-environment differences</h2>

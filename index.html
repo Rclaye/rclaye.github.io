@@ -119,8 +119,8 @@
 </div></section>
 
 <section id="projects"><div class="wrap">
-  <span class="eyebrow">04 · Selected projects</span><h2>Working systems, documented end to end.<span class="count">6 projects</span></h2><p class="sub">Each project has its own case study with architecture, pipeline stages and design decisions.</p>
-  <div class="chips" role="group" aria-label="Filter projects"><button class="chip on" data-f="all">All <i>6</i></button><button class="chip" data-f="platform">Platform <i>3</i></button><button class="chip" data-f="cicd">CI/CD <i>2</i></button><button class="chip" data-f="networking">Networking <i>1</i></button></div>
+  <span class="eyebrow">04 · Selected projects</span><h2>Working systems, documented end to end.<span class="count">7 projects</span></h2><p class="sub">Each project has its own case study with architecture, pipeline stages and design decisions.</p>
+  <div class="chips" role="group" aria-label="Filter projects"><button class="chip on" data-f="all">All <i>7</i></button><button class="chip" data-f="platform">Platform <i>3</i></button><button class="chip" data-f="cicd">CI/CD <i>2</i></button><button class="chip" data-f="networking">Networking <i>1</i></button><button class="chip" data-f="aiops">AIOps <i>1</i></button></div>
   <div class="proj-grid">
     <article class="card proj featured" data-cat="platform">
       <span class="badge b-feat">Featured</span><span class="cat">Project 01 · Platform</span>
@@ -140,9 +140,7 @@
     <article class="card proj" data-cat="cicd"><span class="cat">Project 04 · CI/CD</span><h3>Golden AMI pipeline</h3><p>Packer builds a versioned AMI shared across accounts, Terraform launches it, and Amazon Inspector scans it with Slack notifications at each stage.</p><ul class="tags"><li>Packer</li><li>Inspector</li><li>Terraform</li><li>Jenkins</li></ul><div class="links"><a href="golden-ami.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX-AMI-BUILD">Repository</a></div></article>
     <article class="card proj" data-cat="cicd"><span class="cat">Project 05 · CI/CD</span><h3>Container image pipeline</h3><p>SonarQube quality gate, Docker build, Ansible-provisioned test database and an approval-gated push to Amazon ECR.</p><ul class="tags"><li>SonarQube</li><li>Docker</li><li>Ansible</li><li>ECR</li></ul><div class="links"><a href="image-pipeline.html">Read the case study →</a><span class="private">Repository private</span></div></article>
     <article class="card proj" data-cat="networking"><span class="cat">Project 06 · Networking</span><h3>Multi-AZ network architecture</h3><p>Reusable Terraform VPC: 12 subnets across six tiers, NAT gateway per AZ and per-AZ private routing for isolation and fault tolerance.</p><ul class="tags"><li>VPC</li><li>NAT</li><li>Route tables</li><li>Terraform</li></ul><div class="links"><a href="networking.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE/blob/main/instances/vpc.tf">Network code</a></div></article>
-    <!-- Project 07 hidden until it has a repo and case study:
-    <article class="card proj" data-cat="ai"><span class="cat">Project 07 · AI platform</span><h3>LocalMind on-device AI</h3><p>Self-hosted AI orchestration with Ollama and local LLMs, MCP tool execution in sandboxed Docker containers, and dynamic model routing.</p><ul class="tags"><li>Ollama</li><li>MCP</li><li>Docker</li></ul></article>
-    -->
+    <article class="card proj" data-cat="aiops"><span class="badge b-dev">In progress</span><span class="cat">Project 07 · AIOps &amp; GitOps</span><h3>Sorted Vintage AIOps platform</h3><p>Five-service marketplace (FastAPI, Spring Boot, CloudNativePG, RabbitMQ, Keycloak) on a Terraform-built Kubernetes cluster reconciled strictly via Argo CD and Kyverno policy gates, instrumented with OpenTelemetry, Prometheus, Loki and Tempo to benchmark autonomous incident detection and declarative remediation against a labeled Failure Lab.</p><ul class="tags"><li>Kubernetes</li><li>Argo CD</li><li>Kyverno</li><li>OpenTelemetry</li><li>Terraform</li><li>AIOps</li></ul><div class="links"><span class="private">Case study in progress</span></div></article>
   </div>
 </div></section>
 
