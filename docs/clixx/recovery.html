@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recovery runbook | Clixx Platform Docs</title>
+<meta name="description" content="Runbook for rebuilding the Clixx platform from nothing, and results of the February 2025 recovery drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../../clixx.html">Case study</a></li>
+    <li><a href="../../index.html#projects">Portfolio</a></li>
+    <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<div class="wrap docs-layout">
+<aside class="docs-nav" aria-label="Documentation"><span class="eyebrow">Clixx platform</span><ul><li><a href="index.html">Overview</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="environments.html">Environments</a></li><li><a href="pipelines.html">Pipelines</a></li><li><a href="recovery.html" aria-current="page">Recovery runbook</a></li><li><a href="decisions.html">Decision records</a></li><li><a href="evidence.html">Evidence</a></li></ul></aside>
+<main id="main" class="doc docs-main">
+<span class="eyebrow">Runbook</span>
+<h1>Rebuild Clixx <span class="grad">from nothing</span></h1>
+<p class="lead">Compute is disposable; data isn't. This runbook brings the Kubernetes generation back from an empty account using only Git, a state bucket, an ECR image and an RDS snapshot.</p>
+
+<h2>Before you start</h2>
+<table>
+<tr><th>Needed</th><th>Check</th></tr>
+<tr><td>RDS snapshot</td><td><code>aws rds describe-db-snapshots --db-snapshot-identifier &lt;id&gt;</code></td></tr>
+<tr><td>Image in ECR</td><td><code>aws ecr describe-images --repository-name &lt;repo&gt;</code></td></tr>
+<tr><td>State bucket</td><td><code>aws s3 ls s3://&lt;bucket&gt;/&lt;environment&gt;/</code></td></tr>
+<tr><td>DNS and TLS</td><td>Hosted zone exists; ACM certificate is <code>ISSUED</code></td></tr>
+<tr><td>Jenkins credentials</td><td>Variable file and role are present</td></tr>
+</table>
+
+<h2>Sequence</h2>
+<ol class="seq">
+<li><strong>Clear leftovers.</strong> Delete the old join command: <code>aws ssm delete-parameter --name /clixx/k8s-join-command</code>.</li>
+<li><strong>Plan.</strong> Run the Kubernetes pipeline with <code>ACTION=plan</code> and read the archived plan: it should create, not modify.</li>
+<li><strong>Apply.</strong> Run with <code>ACTION=apply</code> and approve. RDS is created from the snapshot; nodes boot and the control plane initialises.</li>
+<li><strong>Wait for the cluster.</strong> About 15–20 minutes. Follow <code>/var/log/combined-master-init.log</code> on the control plane.</li>
+<li><strong>Verify.</strong> Run the checks below.</li>
+<li><strong>Roll out the overlay.</strong> <code>scripts/deploy-kustomize.sh &lt;environment&gt;</code>.</li>
+</ol>
+
+<h2>Verification</h2>
+<pre><code>ssh -J ubuntu@BASTION_IP ubuntu@CONTROL_PLANE_IP
+kubectl get nodes                      # 3 nodes, all Ready
+kubectl get pods -A                    # control plane, weave-net, monitoring Running
+kubectl get deploy,hpa -n &lt;namespace&gt;  # replicas available, HPA has targets
+curl -I https://&lt;app-domain&gt;          # 200 or 301/302</code></pre>
+<p>Then open the storefront and confirm existing products and pages are there: that proves the data came from the snapshot, not a fresh install.</p>
+
+<h2>Drill record · February 15, 2025</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Cluster</td><td>1 control-plane node + 2 workers, all <code>Ready</code></td></tr>
+<tr><td>Database</td><td>RDS MySQL 8.0 restored from snapshot</td></tr>
+<tr><td>Application</td><td>2 replicas of <code>clixx-image-1.0.42</code> from ECR</td></tr>
+<tr><td>Scaling</td><td>Scaled 2 → 4 → 2 replicas by hand</td></tr>
+<tr><td>Storefront</td><td>Served from the rebuilt cluster with existing data</td></tr>
+</table>
+<p>Screenshots are on the <a href="evidence.html">evidence page</a>.</p>
+
+<h2>Teardown</h2>
+<p>Run the pipeline with <code>ACTION=destroy</code>. RDS is created with <code>skip_final_snapshot</code>, so <strong>take a manual snapshot first</strong> if the database has changed since the one you restored from.</p>
+
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>

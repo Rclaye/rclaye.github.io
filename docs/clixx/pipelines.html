@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipelines | Clixx Platform Docs</title>
+<meta name="description" content="The four Clixx Jenkins pipelines: container image, golden AMI, ECS and Kubernetes, with stages, gates and credentials.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../../clixx.html">Case study</a></li>
+    <li><a href="../../index.html#projects">Portfolio</a></li>
+    <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<div class="wrap docs-layout">
+<aside class="docs-nav" aria-label="Documentation"><span class="eyebrow">Clixx platform</span><ul><li><a href="index.html">Overview</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="environments.html">Environments</a></li><li><a href="pipelines.html" aria-current="page">Pipelines</a></li><li><a href="recovery.html">Recovery runbook</a></li><li><a href="decisions.html">Decision records</a></li><li><a href="evidence.html">Evidence</a></li></ul></aside>
+<main id="main" class="doc docs-main">
+<span class="eyebrow">Pipelines</span>
+<h1>From Git <span class="grad">to AWS</span></h1>
+<p class="lead">Four Jenkins pipelines, all defined as code in their repositories. A human approves before anything is created, pushed or destroyed.</p>
+<ol class="flow"><li>Image pipeline<small>scan, build, test, push to ECR</small></li><li>Golden AMI / ECS AMI<small>Packer, versioned by build number</small></li><li>Terraform plan<small>saved and reviewed</small></li><li>Approval gate<small>human decision</small></li><li>Apply<small>EC2, ECS or Kubernetes</small></li><li>Verify<small>health check, scan, rollout status</small></li></ol>
+
+<h2>Container image · <a href="https://github.com/Rclaye/CICD_Image_Pipeline">CICD_Image_Pipeline</a></h2>
+<ol class="seq">
+<li>SonarQube scan; the quality gate aborts the build on failure</li>
+<li>Docker build from <code>php:7.4-apache</code>, tagged <code>1.0.BUILD_NUMBER</code></li>
+<li>Ansible restores a test RDS instance from a snapshot through a cross-account role</li>
+<li>Container starts against the test database; the entrypoint waits for it and sets the site URL</li>
+<li><strong>Gate:</strong> tear down the test environment</li>
+<li><strong>Gate:</strong> push to ECR with short-lived assumed-role credentials</li>
+</ol>
+
+<h2>Golden AMI · <a href="https://github.com/Rclaye/CLIXX-AMI-BUILD">CLIXX-AMI-BUILD</a></h2>
+<ol class="seq">
+<li><strong>Gate:</strong> start the pipeline</li>
+<li>Packer builds <code>clixx-ami-N</code> and shares it with the target accounts</li>
+<li>Terraform init and plan</li>
+<li>Terraform apply: Clixx on the new AMI</li>
+<li>Amazon Inspector assessment run</li>
+<li>Optional destroy (<code>DESTROY_INFRASTRUCTURE</code>)</li>
+</ol>
+<p>Slack is notified at every stage.</p>
+
+<h2>ECS · <a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">CLIXX_ECS_PIPELINE</a></h2>
+<ol class="seq">
+<li><strong>Gate:</strong> runner name and Apply or Destroy</li>
+<li>Packer builds the ECS container-instance AMI; its ID is parsed from the output</li>
+<li>Terraform init, then plan with <code>ecs_ami_id</code></li>
+<li>Terraform apply of the saved plan</li>
+<li><strong>Gate:</strong> destroy after a successful run (scale the service to 0, then destroy)</li>
+</ol>
+
+<h2>Kubernetes · <a href="https://github.com/Rclaye/CliXX_k8_Pipeline">CliXX_k8_Pipeline</a></h2>
+<ol class="seq">
+<li>Checkout; validate parameters (<code>ENVIRONMENT</code>, <code>ACTION</code>)</li>
+<li>Pre-flight in parallel: <code>terraform fmt -check</code>, <code>terraform validate</code>, tfsec, Infracost</li>
+<li>Init against the environment's S3 state key</li>
+<li>Plan; the plan is archived as text and JSON</li>
+<li><strong>Gate:</strong> 30-minute approval, restricted approvers for prod</li>
+<li>Apply the saved plan; read outputs; HTTP health check</li>
+<li>Separate destroy path with typed confirmation for prod</li>
+</ol>
+
+<h2>Credentials model</h2>
+<table>
+<tr><th>What</th><th>How it's handled</th></tr>
+<tr><td>Terraform variables</td><td>Jenkins Secret file credentials; <code>terraform.tfvars.example</code> in Git, real file git-ignored</td></tr>
+<tr><td>AWS access</td><td>Jenkins assumes a role in the target account (<code>target_account_id</code>, <code>target_role_name</code>)</td></tr>
+<tr><td>Database and site values</td><td>Jenkins Secret text credentials</td></tr>
+<tr><td>Grafana admin password</td><td><code>GRAFANA_ADMIN_PASSWORD</code> at bootstrap, never in Git</td></tr>
+<tr><td>Leak prevention</td><td>gitleaks pre-commit hook in every repository</td></tr>
+</table>
+
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>

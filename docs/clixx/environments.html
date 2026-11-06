@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Environments | Clixx Platform Docs</title>
+<meta name="description" content="How the Clixx dev, staging and prod environments differ: Kustomize overlays, autoscaling, resources and Terraform state.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../../clixx.html">Case study</a></li>
+    <li><a href="../../index.html#projects">Portfolio</a></li>
+    <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<div class="wrap docs-layout">
+<aside class="docs-nav" aria-label="Documentation"><span class="eyebrow">Clixx platform</span><ul><li><a href="index.html">Overview</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="environments.html" aria-current="page">Environments</a></li><li><a href="pipelines.html">Pipelines</a></li><li><a href="recovery.html">Recovery runbook</a></li><li><a href="decisions.html">Decision records</a></li><li><a href="evidence.html">Evidence</a></li></ul></aside>
+<main id="main" class="doc docs-main">
+<span class="eyebrow">Environments</span>
+<h1>dev, staging <span class="grad">and prod</span></h1>
+<p class="lead">One codebase. The pipeline's <code>ENVIRONMENT</code> parameter picks the Terraform state key and the Kustomize overlay; everything else is shared.</p>
+
+<h2>Application (Kustomize overlays)</h2>
+<table>
+<tr><th></th><th>dev</th><th>staging</th><th>prod</th></tr>
+<tr><td>Namespace</td><td><code>clixx-dev</code></td><td><code>clixx-staging</code></td><td><code>clixx-prod</code></td></tr>
+<tr><td>Replicas</td><td>1</td><td>2</td><td>3</td></tr>
+<tr><td>HPA range</td><td>1–3</td><td>2–5</td><td>3–20</td></tr>
+<tr><td>HPA targets</td><td>70% CPU, 80% memory</td><td>70% CPU, 80% memory</td><td>60% CPU</td></tr>
+<tr><td>CPU request / limit</td><td>50m / 200m</td><td>100m / 500m</td><td>200m / 1000m</td></tr>
+<tr><td>Memory request / limit</td><td>64Mi / 256Mi</td><td>128Mi / 512Mi</td><td>256Mi / 1Gi</td></tr>
+<tr><td>Disruption budget</td><td>base</td><td>base</td><td><code>minAvailable: 2</code></td></tr>
+<tr><td>Pod spreading</td><td>preferred across nodes</td><td>preferred across nodes</td><td>required across zones</td></tr>
+<tr><td>Log level</td><td>debug</td><td>info</td><td>warn</td></tr>
+<tr><td>Image tag</td><td><code>dev-latest</code></td><td><code>staging-latest</code></td><td><code>prod-latest</code></td></tr>
+</table>
+<p>The base sets rolling updates with <code>maxSurge: 1</code> and <code>maxUnavailable: 0</code>, liveness and readiness probes on <code>/</code>, a network policy and a service. The HPA scales up fast (up to 100% or 4 pods every 15 seconds) and down slowly (10% a minute after a 5-minute window).</p>
+
+<h2>Infrastructure</h2>
+<table>
+<tr><th>Setting</th><th>Value</th></tr>
+<tr><td>Terraform state</td><td>S3, key <code>&lt;environment&gt;/terraform.tfstate</code></td></tr>
+<tr><td>Cluster</td><td>1 control plane (t3.medium) + <code>k8s_worker_count</code> workers (default 2, t3.large)</td></tr>
+<tr><td>Approval</td><td>Required for every apply; <code>AUTO_APPROVE</code> is refused for prod</td></tr>
+<tr><td>Prod approvers</td><td>Restricted Jenkins groups</td></tr>
+<tr><td>Destroy</td><td>Confirmation prompt; prod requires typing <code>DESTROY-PROD</code></td></tr>
+</table>
+
+<h2>Promoting a release</h2>
+<ol class="seq">
+<li>The image pipeline pushes <code>clixx-image-1.0.N</code> to ECR after approval.</li>
+<li>Tag the image for the target environment (for example <code>staging-latest</code>).</li>
+<li>Run <code>scripts/deploy-kustomize.sh staging</code>: it validates the overlay, shows a diff, applies it and waits for the rollout.</li>
+<li>If the rollout fails or times out (5 minutes), the script runs <code>kubectl rollout undo</code>.</li>
+<li>Repeat for prod, which asks for confirmation first.</li>
+</ol>
+
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>

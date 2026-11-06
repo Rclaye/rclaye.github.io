@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture | Clixx Platform Docs</title>
+<meta name="description" content="Clixx platform architecture: six-tier multi-AZ VPC, three compute generations, RDS, EFS, edge and security controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../../clixx.html">Case study</a></li>
+    <li><a href="../../index.html#projects">Portfolio</a></li>
+    <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<div class="wrap docs-layout">
+<aside class="docs-nav" aria-label="Documentation"><span class="eyebrow">Clixx platform</span><ul><li><a href="index.html">Overview</a></li><li><a href="architecture.html" aria-current="page">Architecture</a></li><li><a href="environments.html">Environments</a></li><li><a href="pipelines.html">Pipelines</a></li><li><a href="recovery.html">Recovery runbook</a></li><li><a href="decisions.html">Decision records</a></li><li><a href="evidence.html">Evidence</a></li></ul></aside>
+<main id="main" class="doc docs-main">
+<span class="eyebrow">Architecture</span>
+<h1>How Clixx <span class="grad">is built</span></h1>
+<p class="lead">Every generation sits on the same network and data design, so the compute layer can change without anything else moving.</p>
+<div class="diagram"><svg viewBox="0 0 760 330" role="img" aria-label="Users reach Route 53 and a load balancer in public subnets; private app subnets run EC2, ECS or Kubernetes; private DB subnets hold RDS; each AZ has its own NAT gateway">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs>
+<g text-anchor="middle">
+<rect class="bx" x="20" y="135" width="110" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="75" y="162">Users</text><text class="s" x="75" y="180">HTTPS</text>
+<rect class="bx" x="170" y="135" width="120" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="230" y="162">Route 53</text><text class="s" x="230" y="180">ACM certificate</text>
+<rect class="bx" x="330" y="20" width="410" height="80" rx="10" style="stroke:var(--accent)"/><text class="t" x="535" y="50">Public subnets × 2 AZs</text><text class="s" x="535" y="72">ALB / NLB · bastion · NAT gateway per AZ</text>
+<rect class="bx" x="330" y="125" width="410" height="80" rx="10" style="stroke:var(--warn)"/><text class="t" x="535" y="155">Private app subnets</text><text class="s" x="535" y="177">Gen 1 EC2 ASG · Gen 2 ECS · Gen 3 Kubernetes</text>
+<rect class="bx" x="330" y="230" width="410" height="80" rx="10" style="stroke:var(--text)"/><text class="t" x="535" y="260">Private DB subnets</text><text class="s" x="535" y="282">RDS MySQL 8.0 from snapshot · EFS (Gen 1)</text>
+</g>
+<g class="ar" marker-end="url(#a)"><path d="M130 165 H170"/><path d="M290 155 L330 75"/><path d="M535 100 V125"/><path d="M535 205 V230"/></g>
+</svg></div>
+<ol class="flow"><li>Users<small>HTTPS</small></li><li>Route 53 + ACM</li><li>Load balancer<small>public subnets</small></li><li>App tier<small>EC2 · ECS · Kubernetes</small></li><li>RDS MySQL<small>private DB subnets</small></li></ol>
+
+<h2>Network</h2>
+<p>A single Terraform VPC with six subnet tiers in each of two availability zones (12 subnets). CIDRs and zones come from variables.</p>
+<table>
+<tr><th>Tier</th><th>Holds</th><th>Route out</th></tr>
+<tr><td>Public</td><td>Load balancers, bastion, NAT gateways</td><td>Internet gateway</td></tr>
+<tr><td>Private app</td><td>EC2 instances, ECS container instances, Kubernetes nodes</td><td>NAT gateway in the same AZ</td></tr>
+<tr><td>Private DB</td><td>RDS MySQL</td><td>NAT gateway in the same AZ</td></tr>
+<tr><td>Private Oracle, Java app, Java DB</td><td>Reserved tiers for other workloads</td><td>NAT gateway in the same AZ</td></tr>
+</table>
+<p>Each AZ has its own NAT gateway, Elastic IP and private route table, so losing one AZ doesn't cut outbound traffic in the other. See <a href="decisions.html#adr-005">ADR-005</a>.</p>
+
+<h2>Compute generations</h2>
+<table>
+<tr><th></th><th>Gen 1 · EC2</th><th>Gen 2 · ECS</th><th>Gen 3 · Kubernetes</th></tr>
+<tr><td>Image</td><td>Golden AMI <code>clixx-ami-N</code> (Amazon Linux 2)</td><td>Packer ECS AMI + Clixx container image</td><td>Clixx container image from ECR</td></tr>
+<tr><td>Instances</td><td>ASG 1–3 × t2.micro</td><td>ASG 1–3 × t3.large via capacity provider</td><td>1 × t3.medium control plane, 2 × t3.large workers</td></tr>
+<tr><td>Workload</td><td>Apache + PHP on the host</td><td>Service with 2 tasks (512 CPU, 1 GiB), bridge networking</td><td>Deployment with HPA, PDB, probes, NodePort 30000</td></tr>
+<tr><td>Load balancer</td><td>ALB, HTTPS</td><td>NLB</td><td>ALB, HTTPS; host rule for Grafana</td></tr>
+<tr><td>Logs and scanning</td><td>Inspector agent for assessments</td><td>CloudWatch Logs</td><td>kube-prometheus-stack (Prometheus, Grafana, Alertmanager)</td></tr>
+</table>
+
+<h2>Data</h2>
+<ul>
+<li><strong>RDS MySQL 8.0</strong> is restored from a snapshot at build time (<code>db_snapshot_identifier</code>), so every rebuild starts with real store data. Multi-AZ in the Kubernetes build; encrypted storage in the EC2 build. See <a href="decisions.html#adr-001">ADR-001</a>.</li>
+<li><strong>Amazon EFS</strong> (encrypted) holds WordPress media and <code>wp-config.php</code> in the EC2 build, mounted at boot, so instances stay disposable.</li>
+<li><strong>SSM Parameter Store</strong> publishes the database endpoint, load balancer DNS and other values the instances read at boot.</li>
+</ul>
+
+<h2>Edge</h2>
+<ul>
+<li>Route 53 records for the application (and Grafana in the Kubernetes build)</li>
+<li>ACM certificate on the HTTPS listener with the <code>ELBSecurityPolicy-TLS13-1-2-2021-06</code> policy</li>
+</ul>
+
+<h2>Security controls</h2>
+<table>
+<tr><th>Control</th><th>Where</th></tr>
+<tr><td>Bastion is the only SSH path to private nodes; restrict <code>bastion_allowed_cidrs</code></td><td>All builds</td></tr>
+<tr><td>Kubernetes API, etcd and kubelet ports open only inside the VPC; NodePorts only from the ALB security group</td><td>Kubernetes</td></tr>
+<tr><td>Terraform assumes a role in the target account; no long-lived keys in Git</td><td>ECS, Kubernetes, image pipeline</td></tr>
+<tr><td>CloudTrail, multi-region, with log file validation, to S3 and CloudWatch Logs</td><td>ECS, Kubernetes</td></tr>
+<tr><td>gitleaks pre-commit hook; variables only in git-ignored files or Jenkins credentials</td><td>All repositories</td></tr>
+<tr><td>tfsec scan before plan; Inspector assessment on built images</td><td>Kubernetes; Golden AMI</td></tr>
+</table>
+
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>

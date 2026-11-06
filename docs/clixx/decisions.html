@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision records | Clixx Platform Docs</title>
+<meta name="description" content="Architecture decision records for the Clixx platform: snapshots, Packer AMIs, kubeadm, Kustomize, NAT per AZ, approval gates and state isolation.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../../clixx.html">Case study</a></li>
+    <li><a href="../../index.html#projects">Portfolio</a></li>
+    <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<div class="wrap docs-layout">
+<aside class="docs-nav" aria-label="Documentation"><span class="eyebrow">Clixx platform</span><ul><li><a href="index.html">Overview</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="environments.html">Environments</a></li><li><a href="pipelines.html">Pipelines</a></li><li><a href="recovery.html">Recovery runbook</a></li><li><a href="decisions.html" aria-current="page">Decision records</a></li><li><a href="evidence.html">Evidence</a></li></ul></aside>
+<main id="main" class="doc docs-main">
+<span class="eyebrow">Decision records</span>
+<h1>Why Clixx <span class="grad">looks like this</span></h1>
+<p class="lead">Architecture decision records: the context, the choice and what it costs. All are accepted unless marked otherwise.</p>
+<table><tr><th>#</th><th>Decision</th></tr><tr><td>001</td><td><a href="#adr-001">Restore the database from a snapshot on every build</a></td></tr><tr><td>002</td><td><a href="#adr-002">Bake machine images with Packer and pass the ID explicitly</a></td></tr><tr><td>003</td><td><a href="#adr-003">Build Kubernetes with kubeadm before moving to EKS</a></td></tr><tr><td>004</td><td><a href="#adr-004">Use Kustomize overlays for per-environment differences</a></td></tr><tr><td>005</td><td><a href="#adr-005">Run a NAT gateway in every availability zone</a></td></tr><tr><td>006</td><td><a href="#adr-006">Require a human approval before apply and a separate destroy path</a></td></tr><tr><td>007</td><td><a href="#adr-007">Keep a separate Terraform state key per environment</a></td></tr></table>
+<section class="adr" id="adr-001">
+<h2><span class="num">ADR-001</span> Restore the database from a snapshot on every build</h2>
+<p class="status">Status: Accepted</p>
+<h3>Context</h3><p>WordPress keeps products, pages and users in MySQL. Rebuilding compute is easy; recreating a store's data isn't.</p>
+<h3>Decision</h3><p>Terraform creates RDS from <code>db_snapshot_identifier</code> on every apply, and the pipelines treat compute as disposable.</p>
+<h3>Consequences</h3><p>Every environment starts with realistic data and recovery is the normal build path. Snapshots must be kept current, and a destroy without a fresh snapshot loses recent changes.</p>
+</section>
+<section class="adr" id="adr-002">
+<h2><span class="num">ADR-002</span> Bake machine images with Packer and pass the ID explicitly</h2>
+<p class="status">Status: Accepted</p>
+<h3>Context</h3><p>Looking up the latest AWS AMI at plan time made runs unpredictable and left no record of what was deployed.</p>
+<h3>Decision</h3><p>Packer builds <code>clixx-ami-BUILD_NUMBER</code>; Jenkins passes the ID to Terraform as a variable, with the AWS lookup only as a fallback.</p>
+<h3>Consequences</h3><p>Every run is traceable to an image, and boot-time user data stays small. Old AMIs and snapshots accumulate and need cleanup.</p>
+</section>
+<section class="adr" id="adr-003">
+<h2><span class="num">ADR-003</span> Build Kubernetes with kubeadm before moving to EKS</h2>
+<p class="status">Status: Accepted</p>
+<h3>Context</h3><p>A managed control plane hides how nodes join, how the CNI fits and what the API server needs.</p>
+<h3>Decision</h3><p>Run a self-managed cluster on EC2 (kubeadm, containerd, Weave Net), bootstrapped from user data.</p>
+<h3>Consequences</h3><p>I learned the control plane in detail. It is a single control-plane node, registry credentials must be refreshed by hand, and it is not production-grade. EKS is the next step.</p>
+</section>
+<section class="adr" id="adr-004">
+<h2><span class="num">ADR-004</span> Use Kustomize overlays for per-environment differences</h2>
+<p class="status">Status: Accepted</p>
+<h3>Context</h3><p>Dev, staging and prod differ in replicas, resources, autoscaling and disruption budgets, not in structure.</p>
+<h3>Decision</h3><p>One base plus three small overlays applied with <code>kubectl apply -k</code>. Helm is used only for third-party software (kube-prometheus-stack).</p>
+<h3>Consequences</h3><p>Differences are easy to review as a diff, with no templating language. Large structural changes would still need edits to the base.</p>
+</section>
+<section class="adr" id="adr-005">
+<h2><span class="num">ADR-005</span> Run a NAT gateway in every availability zone</h2>
+<p class="status">Status: Accepted</p>
+<h3>Context</h3><p>A single shared NAT gateway is a single point of failure for all outbound traffic from private subnets.</p>
+<h3>Decision</h3><p>One NAT gateway, Elastic IP and private route table per AZ.</p>
+<h3>Consequences</h3><p>An AZ failure doesn't break outbound traffic in the other AZ. It costs one extra NAT gateway per AZ; VPC endpoints for S3 and ECR would reduce NAT traffic.</p>
+</section>
+<section class="adr" id="adr-006">
+<h2><span class="num">ADR-006</span> Require a human approval before apply and a separate destroy path</h2>
+<p class="status">Status: Accepted</p>
+<h3>Context</h3><p>Infrastructure changes can delete data or take the site down; automation should not make that decision alone.</p>
+<h3>Decision</h3><p>Every apply waits for an approval after the plan is published. Destroy is its own action, and prod requires typing <code>DESTROY-PROD</code>.</p>
+<h3>Consequences</h3><p>Mistakes are caught at the plan. Releases are slower and need someone available to approve.</p>
+</section>
+<section class="adr" id="adr-007">
+<h2><span class="num">ADR-007</span> Keep a separate Terraform state key per environment</h2>
+<p class="status">Status: Accepted</p>
+<h3>Context</h3><p>Shared state would let a change for one environment affect another.</p>
+<h3>Decision</h3><p>S3 backend with key <code>&lt;environment&gt;/terraform.tfstate</code>, selected by the pipeline parameter.</p>
+<h3>Consequences</h3><p>Small blast radius per run. State locking isn't enabled yet, so two runs against one environment must be avoided (<code>disableConcurrentBuilds</code> helps).</p>
+</section>
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>

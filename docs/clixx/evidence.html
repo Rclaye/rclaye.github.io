@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evidence | Clixx Platform Docs</title>
+<meta name="description" content="Screenshots from real Clixx pipeline and cluster runs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../../clixx.html">Case study</a></li>
+    <li><a href="../../index.html#projects">Portfolio</a></li>
+    <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<div class="wrap docs-layout">
+<aside class="docs-nav" aria-label="Documentation"><span class="eyebrow">Clixx platform</span><ul><li><a href="index.html">Overview</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="environments.html">Environments</a></li><li><a href="pipelines.html">Pipelines</a></li><li><a href="recovery.html">Recovery runbook</a></li><li><a href="decisions.html">Decision records</a></li><li><a href="evidence.html" aria-current="page">Evidence</a></li></ul></aside>
+<main id="main" class="doc docs-main">
+<span class="eyebrow">Evidence</span>
+<h1>From <span class="grad">real runs</span></h1>
+<p class="lead">Captures from the pipelines and the cluster. Names, hostnames and addresses have been removed.</p>
+<h2>Recorded run · Kubernetes · December 2025</h2>
+<p class="caption">Silent clips from a screen recording of Kubernetes pipeline build #7. No audio; the browser address bar is cropped out.</p>
+<div class="clips">
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/k8s-jenkins-run.mp4" poster="../../assets/evidence/clips/k8s-jenkins-run.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Starting a run: silent screen recording"></video><figcaption><span class="len">5s · no audio</span><b>Starting a run</b>Build with Parameters (runner, Apply or Destroy), then the stage view of earlier runs: the deploy stage takes 16–18 minutes.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/k8s-approval-gate.mp4" poster="../../assets/evidence/clips/k8s-approval-gate.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Approval gate: silent screen recording"></video><figcaption><span class="len">5s · no audio</span><b>Approval gate</b>The pipeline pauses for a human before Terraform changes anything; the console records who approved.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/k8s-apiserver-slo.mp4" poster="../../assets/evidence/clips/k8s-apiserver-slo.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · API server: silent screen recording"></video><figcaption><span class="len">7s · no audio</span><b>Grafana · API server</b>Kubernetes API server dashboard: 100% availability and read SLIs for the cluster.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/k8s-cluster-resources.mp4" poster="../../assets/evidence/clips/k8s-cluster-resources.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · cluster resources: silent screen recording"></video><figcaption><span class="len">10s · no audio</span><b>Grafana · cluster resources</b>CPU and memory by namespace: kube-system, monitoring and the Clixx workload in default.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/k8s-pod-cpu.mp4" poster="../../assets/evidence/clips/k8s-pod-cpu.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · per-pod CPU: silent screen recording"></video><figcaption><span class="len">9s · no audio</span><b>Grafana · per-pod CPU</b>CPU usage for each clixx-web-deployment replica.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/k8s-kubelet.mp4" poster="../../assets/evidence/clips/k8s-kubelet.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · kubelets: silent screen recording"></video><figcaption><span class="len">10s · no audio</span><b>Grafana · kubelets</b>3 kubelets running (1 control plane + 2 workers), 22 pods and 37 containers.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/k8s-destroy-gate.mp4" poster="../../assets/evidence/clips/k8s-destroy-gate.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Gated teardown: silent screen recording"></video><figcaption><span class="len">9s · no audio</span><b>Gated teardown</b>“Deployment successful! Destroy environment?” – after approval, the pipeline removes the SSM join command and runs terraform destroy with the variable file masked.</figcaption></figure>
+</div>
+<h2>Recorded run · ECS · December 2025</h2>
+<p class="caption">Silent clips from a screen recording of ECS pipeline build #68. Account ID, ARNs and the database hostname are pixelated.</p>
+<div class="clips">
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/ecs-stage-view.mp4" poster="../../assets/evidence/clips/ecs-stage-view.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Jenkins stage view: silent screen recording"></video><figcaption><span class="len">10s · no audio</span><b>Jenkins stage view</b>Build #68: Packer bakes the custom ECS AMI (Build AMI ≈ 4.5 min), then Terraform deploys the platform; the previous run's deploy stage took 18 minutes.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/ecs-deploy-success.mp4" poster="../../assets/evidence/clips/ecs-deploy-success.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Deployment success: silent screen recording"></video><figcaption><span class="len">6s · no audio</span><b>Deployment success</b>Terraform reports the application URL and the pipeline posts DEPLOYMENT SUCCESS, then waits for the destroy decision.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/ecs-service-healthy.mp4" poster="../../assets/evidence/clips/ecs-service-healthy.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="ECS service healthy: silent screen recording"></video><figcaption><span class="len">5s · no audio</span><b>ECS service healthy</b>clixx-app-service at 2/2 tasks running; both tasks Running and Healthy behind the load balancer. Cluster ARN pixelated.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="../../assets/evidence/clips/ecs-container-logs.mp4" poster="../../assets/evidence/clips/ecs-container-logs.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Container entrypoint logs: silent screen recording"></video><figcaption><span class="len">10s · no audio</span><b>Container entrypoint logs</b>The entrypoint waits for RDS, confirms the database is reachable and updates the WordPress URLs. Database hostname pixelated.</figcaption></figure>
+</div>
+<h2>Screenshots</h2>
+<div class="shots"><figure class="fig"><a href="../../assets/evidence/jenkins-terraform-stage-view.png"><img src="../../assets/evidence/jenkins-terraform-stage-view.png" alt="Jenkins stage view: checkout, initial approval, terraform init, plan, final approval, apply" loading="lazy"></a><figcaption>Terraform pipeline with two approval gates (earlier build)</figcaption></figure><figure class="fig"><a href="../../assets/evidence/jenkins-packer-inspector-stage-view.png"><img src="../../assets/evidence/jenkins-packer-inspector-stage-view.png" alt="Jenkins stage view: Packer AMI build, Terraform, instance build, vulnerability scan and report" loading="lazy"></a><figcaption>Golden AMI pipeline: build, launch, scan, report (earlier build)</figcaption></figure><figure class="fig"><a href="../../assets/evidence/jenkinsfile-terraform.png"><img src="../../assets/evidence/jenkinsfile-terraform.png" alt="Jenkinsfile with a terraform init stage and tool path helper" loading="lazy"></a><figcaption>Jenkinsfile using the Terraform tool plugin</figcaption></figure><figure class="fig"><a href="../../assets/evidence/inspector-assessment-runs.png"><img src="../../assets/evidence/inspector-assessment-runs.png" alt="Amazon Inspector assessment runs marked analysis complete" loading="lazy"></a><figcaption>Inspector assessment runs on built images</figcaption></figure><figure class="fig"><a href="../../assets/evidence/kubectl-kube-system-pods.png"><img src="../../assets/evidence/kubectl-kube-system-pods.png" alt="kubectl get pods in kube-system showing control plane, kube-proxy and weave-net pods on the master and two workers" loading="lazy"></a><figcaption>Control plane and add-on pods across 1 master and 2 workers</figcaption></figure><figure class="fig"><a href="../../assets/evidence/kubectl-scale-deployment.png"><img src="../../assets/evidence/kubectl-scale-deployment.png" alt="kubectl scale deployment from 2 to 4 replicas and back to 2" loading="lazy"></a><figcaption>Manual scaling test: 2 → 4 → 2 replicas</figcaption></figure><figure class="fig"><a href="../../assets/evidence/clixx-storefront.png"><img src="../../assets/evidence/clixx-storefront.png" alt="Clixx Retail storefront homepage served from the cluster" loading="lazy"></a><figcaption>Clixx storefront served by the rebuilt cluster</figcaption></figure></div>
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>

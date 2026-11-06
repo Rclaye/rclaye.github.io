@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECS or Kubernetes? | Richard Claye</title>
+<meta name="description" content="Running the same WordPress/WooCommerce app on Amazon ECS and on a self-built Kubernetes cluster: what changed, what it cost, and when I'd pick each.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../index.html#home"><b>RC</b> Richard Claye</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../index.html#writing">← All writing</a></li>
+    <li><a href="../index.html#projects">Projects</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><a class="cta-sm" href="../index.html#contact">Contact</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+
+<main id="main" class="wrap doc article">
+<a class="crumb" href="../index.html#writing">‹ Writing / ECS or Kubernetes?</a><br><span class="eyebrow">Article · Draft</span>
+<h1>ECS or Kubernetes? <span class="grad">What running the same app on both taught me</span></h1>
+<p class="lead">I moved one WordPress/WooCommerce store from Amazon ECS to a Kubernetes cluster I built myself. Same image, same database, same network. The difference was everything I suddenly had to own.</p>
+
+<aside class="draft"><b>Draft – notes for Richard</b> Facts and numbers on this page come from the two repos. Paragraphs marked <span class="todo">YOUR STORY</span> need a real moment from your builds: what broke, how long it took, what surprised you. Delete this box and the markers before publishing.</aside>
+
+<h2>A fair fight</h2>
+<p>Most ECS-versus-Kubernetes comparisons are written from documentation. This one comes from two pipelines I built for the same application, Clixx, where almost everything except the orchestrator stayed constant:</p>
+<table>
+<tr><th>Held constant</th><th>Both builds</th></tr>
+<tr><td>Application</td><td>The same Clixx image from Amazon ECR, built and tested by the <a href="../image-pipeline.html">image pipeline</a></td></tr>
+<tr><td>Data</td><td>Amazon RDS MySQL restored from the same snapshot</td></tr>
+<tr><td>Network</td><td>The same 12-subnet, two-AZ VPC with a NAT gateway per AZ (<a href="../networking.html">network design</a>)</td></tr>
+<tr><td>Delivery</td><td>Jenkins running Terraform with a plan, a human approval and an apply</td></tr>
+<tr><td>Worker capacity</td><td>t3.large instances in both</td></tr>
+</table>
+<p>So the comparison is mostly about one thing: what it takes to run containers on each platform.</p>
+
+<h2>Side by side</h2>
+<table>
+<tr><th></th><th>Amazon ECS (on EC2)</th><th>Kubernetes (kubeadm on EC2)</th></tr>
+<tr><td>Control plane</td><td>Managed by AWS, no extra charge</td><td>One t3.medium I built, patched and kept alive</td></tr>
+<tr><td>Workers</td><td>Auto Scaling group, 1–3 × t3.large, from a Packer-baked ECS AMI</td><td>2 × t3.large, joined with a token passed through SSM Parameter Store</td></tr>
+<tr><td>Networking</td><td>Bridge mode, Network Load Balancer</td><td>Weave Net CNI, NodePort 30000 behind an ALB</td></tr>
+<tr><td>Scaling</td><td>Capacity provider scales instances; service runs 2 tasks</td><td>HPA per environment (prod 3–20 pods at 60% CPU) plus a PodDisruptionBudget</td></tr>
+<tr><td>Configuration</td><td>Task definition and SSM parameters</td><td>ConfigMaps from Kustomize overlays per environment</td></tr>
+<tr><td>Releases</td><td><code>terraform apply</code> updates the service</td><td>Bootstrap manifest, then <code>kubectl apply -k</code> with diff and automatic rollback</td></tr>
+<tr><td>Registry auth</td><td>Instance role, nothing to rotate</td><td>Registry secret from a 12-hour ECR token, refreshed by cron</td></tr>
+<tr><td>Observability</td><td>CloudWatch Logs out of the box</td><td>kube-prometheus-stack (Prometheus, Grafana, Alertmanager) via Helm</td></tr>
+<tr><td>Code I maintain</td><td>About 2,300 lines (Terraform and Jenkinsfile)</td><td>About 3,700 lines (Terraform, manifests, bootstrap scripts, helpers, Jenkinsfile)</td></tr>
+</table>
+
+<h2>What Kubernetes made me own</h2>
+<p>On ECS, AWS runs the scheduler and I describe tasks. On a self-built cluster I own the scheduler too, and each of these became code:</p>
+<ul>
+<li><strong>Bootstrapping a cluster from user data.</strong> The control plane runs <code>kubeadm init</code>, installs the CNI and writes the join command to SSM Parameter Store; workers poll for it before they can join. Every ordering problem shows up as a node that never becomes <code>Ready</code>.</li>
+<li><strong>Registry credentials that expire.</strong> ECS pulls from ECR with the instance role. Kubernetes nodes outside EKS need an image pull secret, and ECR tokens last 12 hours, so a cron job refreshes it every 10.</li>
+<li><strong>A control plane that is a single point of failure.</strong> One control-plane node is fine for learning and wrong for production. Making it highly available means three nodes and an etcd I'd be responsible for.</li>
+<li><strong>Monitoring I install myself.</strong> On ECS, logs went to CloudWatch with one log configuration block. On Kubernetes, Prometheus and Grafana were a Helm release, a NodePort, a second ALB target group and a DNS record.</li>
+</ul>
+<p><span class="todo">YOUR STORY</span> Describe the hardest of these in practice. Which one cost you the most time, and what did the fix look like?</p>
+
+<h2>What Kubernetes gave back</h2>
+<p>It isn't all overhead. The Kubernetes build expresses things ECS made awkward:</p>
+<ul>
+<li><strong>Environments as small diffs.</strong> One base plus three overlays. Dev is 1 replica with debug logging, prod is 3 replicas with a 3–20 autoscaler, a disruption budget and zone spreading. On ECS the same differences live in variable files and conditionals.</li>
+<li><strong>Safer rollouts by default.</strong> <code>maxUnavailable: 0</code>, readiness probes and <code>kubectl rollout undo</code> gave me zero-downtime updates and a one-command rollback.</li>
+<li><strong>Pod-level autoscaling.</strong> The HPA reacts to CPU and memory in seconds. ECS can do this with service auto scaling, but I'd have had to add it; on Kubernetes it was a short YAML file.</li>
+<li><strong>Portability.</strong> The manifests would run on EKS, another cloud or a laptop. The ECS task definition only runs on ECS.</li>
+</ul>
+
+<h2>The cost difference</h2>
+<p>Compute only, on-demand list prices in us-east-1 at the time of writing (about 730 hours a month). Both builds share the same RDS instance, NAT gateways, load balancer and bastion, so those cancel out.</p>
+<table>
+<tr><th>Build</th><th>Compute</th><th>Approx. per month</th></tr>
+<tr><td>ECS</td><td>2 × t3.large (desired capacity)</td><td>~$121</td></tr>
+<tr><td>Kubernetes (kubeadm)</td><td>1 × t3.medium + 2 × t3.large</td><td>~$152</td></tr>
+<tr><td>Kubernetes on EKS (for comparison)</td><td>2 × t3.large + EKS control-plane fee ($0.10/hour)</td><td>~$194</td></tr>
+</table>
+<p>The bill isn't the main cost. The extra 1,400 lines and the parts nobody else maintains are. <span class="todo">YOUR STORY</span> Add how many hours each build took you end to end, if you tracked it.</p>
+
+<h2>When I'd choose each</h2>
+<div class="cols2">
+<div class="card"><span class="cat">Choose ECS when</span><ul>
+<li>The team is small and AWS-only</li>
+<li>Services are fairly uniform web apps and workers</li>
+<li>You want the least platform to run, with logs, IAM and load balancing built in</li>
+<li>Nobody is asking for portability</li>
+</ul></div>
+<div class="card"><span class="cat">Choose Kubernetes when</span><ul>
+<li>Many teams need self-service and consistent tooling</li>
+<li>You need its ecosystem: operators, Helm charts, service meshes</li>
+<li>Environments differ in many small ways that overlays handle well</li>
+<li>Portability across clouds or on-premises matters</li>
+</ul></div>
+</div>
+<p>And if it's Kubernetes on AWS, I'd use EKS rather than kubeadm. Building the control plane myself taught me exactly what the $73 a month buys.</p>
+
+<h2>What I'd do next</h2>
+<p>Move the Kubernetes build to EKS with Argo CD, so Git rather than the pipeline applies application changes, and add service auto scaling to the ECS build so the comparison is like for like.</p>
+
+<h2>Related</h2>
+<ul>
+<li><a href="../ecs.html">Case study: Clixx on Amazon ECS</a></li>
+<li><a href="../kubernetes.html">Case study: Kubernetes on AWS, built by pipeline</a></li>
+<li><a href="../docs/clixx/index.html">Clixx platform documentation</a></li>
+</ul>
+
+<p style="margin-top:48px"><a class="btn" href="../index.html#writing">← Back to portfolio</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../site.js?v=2"></script>
+</body>
+</html>

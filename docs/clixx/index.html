@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview | Clixx Platform Docs</title>
+<meta name="description" content="Documentation for the Clixx platform: one WordPress/WooCommerce store on EC2, Amazon ECS and Kubernetes, built by Jenkins and Terraform.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css?v=13">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="../../clixx.html">Case study</a></li>
+    <li><a href="../../index.html#projects">Portfolio</a></li>
+    <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+<div class="wrap docs-layout">
+<aside class="docs-nav" aria-label="Documentation"><span class="eyebrow">Clixx platform</span><ul><li><a href="index.html" aria-current="page">Overview</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="environments.html">Environments</a></li><li><a href="pipelines.html">Pipelines</a></li><li><a href="recovery.html">Recovery runbook</a></li><li><a href="decisions.html">Decision records</a></li><li><a href="evidence.html">Evidence</a></li></ul></aside>
+<main id="main" class="doc docs-main">
+<span class="eyebrow">Documentation</span>
+<h1>Clixx <span class="grad">platform docs</span></h1>
+<p class="lead">Reference documentation for the Clixx retail platform: how it is built, how it is delivered, how to recover it, and why it looks the way it does. The <a href="../../clixx.html">case study</a> tells the story; these pages hold the detail.</p>
+
+<h2>Platform at a glance</h2>
+<table>
+<tr><th>Generation</th><th>Runs on</th><th>Delivered by</th><th>Repository</th></tr>
+<tr><td>Image</td><td>Docker image in Amazon ECR</td><td>Jenkins: SonarQube, Docker, Ansible test DB, approval, push</td><td><a href="https://github.com/Rclaye/CICD_Image_Pipeline">CICD_Image_Pipeline</a></td></tr>
+<tr><td>Gen 1 · EC2</td><td>Golden AMI, Auto Scaling group behind an ALB, RDS, EFS</td><td>Jenkins: Packer, Terraform, Inspector scan</td><td><a href="https://github.com/Rclaye/CLIXX-AMI-BUILD">CLIXX-AMI-BUILD</a></td></tr>
+<tr><td>Gen 2 · ECS</td><td>ECS on an Auto Scaling group, NLB, RDS</td><td>Jenkins: Packer ECS AMI, Terraform plan/apply</td><td><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">CLIXX_ECS_PIPELINE</a></td></tr>
+<tr><td>Gen 3 · Kubernetes</td><td>kubeadm cluster on EC2, ALB, RDS Multi-AZ</td><td>Jenkins: pre-flight checks, plan, approval, apply; Kustomize rollout</td><td><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">CliXX_k8_Pipeline</a></td></tr>
+</table>
+
+<h2>Start here</h2>
+<div class="grid">
+<a class="card" href="architecture.html"><span class="cat">Understand it</span><h3>Architecture</h3><p>Network tiers, the three compute generations, data, edge and security.</p></a>
+<a class="card" href="pipelines.html"><span class="cat">Ship it</span><h3>Pipelines</h3><p>The four Jenkins pipelines, their stages, gates and credentials.</p></a>
+<a class="card" href="recovery.html"><span class="cat">Recover it</span><h3>Recovery runbook</h3><p>Rebuild the stack from nothing, and what the February 2025 drill showed.</p></a>
+<a class="card" href="decisions.html"><span class="cat">Question it</span><h3>Decision records</h3><p>Seven decisions, the context behind them and what they cost.</p></a>
+</div>
+
+<h2>Documentation map</h2>
+<table>
+<tr><th>Page</th><th>Answers</th></tr>
+<tr><td><a href="architecture.html">Architecture</a></td><td>What is deployed where, and how traffic and data flow</td></tr>
+<tr><td><a href="environments.html">Environments</a></td><td>How dev, staging and prod differ</td></tr>
+<tr><td><a href="pipelines.html">Pipelines</a></td><td>How a change gets from Git to AWS</td></tr>
+<tr><td><a href="recovery.html">Recovery runbook</a></td><td>How to rebuild after losing the stack</td></tr>
+<tr><td><a href="decisions.html">Decision records</a></td><td>Why the platform is built this way</td></tr>
+<tr><td><a href="evidence.html">Evidence</a></td><td>Screenshots from real runs</td></tr>
+</table>
+<p>Step-by-step setup for each piece lives in its repository README.</p>
+
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>
