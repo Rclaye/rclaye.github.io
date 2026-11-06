@@ -7,7 +7,7 @@
 <meta name="description" content="Case study: 12-subnet multi-AZ VPC design in Terraform with public and private tiers.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -18,15 +18,16 @@
     <li><a href="clixx.html">Clixx overview</a></li>
     <li><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">Repository</a></li>
   </ul></nav>
-  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Hire me</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Contact</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
   <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
 </div></header>
 <main id="main" class="wrap doc">
 <a class="crumb" href="index.html#projects">‹ Projects / Networking</a><br><span class="eyebrow">Case study</span>
 <h1>Multi-AZ network <span class="grad">architecture</span></h1>
 <p class="lead">A reusable Terraform VPC with six subnet tiers across availability zones, a NAT gateway per AZ, and routing built for isolation and fault tolerance.</p>
+<p class="caption">The network is defined in <code>instances/vpc.tf</code> of the ECS repo and reused by the EC2 and Kubernetes builds.</p>
 <div class="clone"><code>git clone https://github.com/Rclaye/CLIXX_ECS_PIPELINE.git</code><button type="button" class="copy" data-copy="git clone https://github.com/Rclaye/CLIXX_ECS_PIPELINE.git">Copy</button></div>
-<div class="btns"><a class="btn dark" href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">View repository →</a><a class="btn" href="clixx.html">Clixx overview</a></div>
+<div class="btns"><a class="btn dark" href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE/blob/main/instances/vpc.tf">View the network code →</a><a class="btn" href="clixx.html">Clixx overview</a></div>
 
 <h2>Overview</h2>
 <p>The Clixx network is defined once in Terraform and reused by the monolith, ECS and Kubernetes builds. It uses a 12-subnet, multi-AZ design with six subnet tiers so that web, application, database and Oracle or Java workloads stay isolated from one another.</p>
@@ -34,6 +35,7 @@
 <table><tr><th>Tier</th><th>Hosts</th><th>Internet access</th></tr><tr><td>Public</td><td>Load balancers, bastion hosts</td><td>Direct, via internet gateway</td></tr><tr><td>Private app</td><td>Application servers (ECS tasks, EC2)</td><td>Via NAT gateway</td></tr><tr><td>Private DB</td><td>RDS MySQL</td><td>Via NAT gateway</td></tr><tr><td>Private Oracle</td><td>Oracle database instances</td><td>Via NAT gateway</td></tr><tr><td>Private Java app</td><td>Java application servers</td><td>Via NAT gateway</td></tr><tr><td>Private Java DB</td><td>Databases for Java applications</td><td>Via NAT gateway</td></tr></table>
 <h2>Routing and resilience</h2>
 <div class="diagram"><svg viewBox="0 0 760 260" role="img" aria-label="Architecture flow diagram"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><g text-anchor="middle"><rect class="bx" x="20" y="100" width="110" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="75.0" y="135.0">Internet</text><rect class="bx" x="180" y="100" width="130" height="60" rx="10" style="stroke:var(--accent)"/><text class="t" x="245.0" y="135.0">Internet gateway</text><rect class="bx" x="370" y="30" width="150" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="445.0" y="58.0">Public subnets</text><text class="s" x="445.0" y="76.0">ALB, bastion, NAT</text><rect class="bx" x="370" y="170" width="150" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="445.0" y="198.0">Private tiers</text><text class="s" x="445.0" y="216.0">app, DB, Oracle, Java</text><rect class="bx" x="580" y="100" width="160" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="660.0" y="128.0">NAT per AZ</text><text class="s" x="660.0" y="146.0">static Elastic IP</text></g><g class="ar" marker-end="url(#a)"><path d="M130 130 H180"/><path d="M310 115 L370 65"/><path d="M520 60 L580 120"/><path d="M580 140 L520 195"/></g></svg></div>
+<ol class="flow"><li>Internet</li><li>Internet gateway</li><li>Public subnets<small>ALB, bastion, NAT</small></li><li>NAT gateway per AZ<small>static Elastic IP</small></li><li>Private tiers<small>app, DB, Oracle, Java</small></li></ol>
 <table><tr><th>Component</th><th>Design</th></tr><tr><td>Internet gateway</td><td>One per VPC; default route for public subnets</td></tr><tr><td>NAT gateways</td><td>One per availability zone, each with its own Elastic IP, placed in public subnets</td></tr><tr><td>Public route table</td><td>Single table shared by all public subnets, default route to the internet gateway</td></tr><tr><td>Private route tables</td><td>One per AZ, default route to the NAT gateway in its own AZ, so an AZ failure does not break the others</td></tr><tr><td>Associations</td><td>Private subnets are spread across the per-AZ tables using a modulo expression</td></tr></table>
 <h2>Key decisions</h2>
 <ul>
@@ -49,6 +51,6 @@
 <p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
 </main>
 <footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="site.js"></script>
+<script src="site.js?v=2"></script>
 </body>
 </html>

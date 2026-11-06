@@ -7,7 +7,7 @@
 <meta name="description" content="Case study: Jenkins pipeline with SonarQube, Docker, Ansible and Amazon ECR.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -18,7 +18,7 @@
     <li><a href="clixx.html">Clixx overview</a></li>
     <li><a href="https://github.com/Rclaye/CICD_Image_Pipeline">Repository</a></li>
   </ul></nav>
-  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Hire me</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Contact</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
   <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
 </div></header>
 <main id="main" class="wrap doc">
@@ -32,6 +32,7 @@
 <p>This pipeline turns the Clixx WordPress application into a tested container image in Amazon ECR. It scans the code, builds the image, proves it against a real database, tears the test resources down, and pushes only after a manual approval.</p>
 <h2>Pipeline flow</h2>
 <div class="diagram"><svg viewBox="0 0 760 260" role="img" aria-label="Architecture flow diagram"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><g text-anchor="middle"><rect class="bx" x="10" y="100" width="100" height="60" rx="10" style="stroke:var(--accent)"/><text class="t" x="60.0" y="128.0">SonarQube</text><text class="s" x="60.0" y="146.0">scan + gate</text><rect class="bx" x="160" y="100" width="110" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="215.0" y="128.0">Docker build</text><text class="s" x="215.0" y="146.0">php 7.4 + Apache</text><rect class="bx" x="320" y="100" width="120" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="380.0" y="128.0">Ansible</text><text class="s" x="380.0" y="146.0">restore test DB</text><rect class="bx" x="490" y="100" width="110" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="545.0" y="135.0">Test + tear down</text><rect class="bx" x="650" y="100" width="100" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="700.0" y="128.0">Push to ECR</text><text class="s" x="700.0" y="146.0">approval</text></g><g class="ar" marker-end="url(#a)"><path d="M110 130 H160"/><path d="M270 130 H320"/><path d="M440 130 H490"/><path d="M600 130 H650"/></g></svg></div>
+<ol class="flow"><li>SonarQube<small>scan + quality gate</small></li><li>Docker build<small>php 7.4 + Apache</small></li><li>Ansible<small>restore test DB</small></li><li>Test + tear down</li><li>Push to ECR<small>after approval</small></li></ol>
 <h2>Stages</h2>
 <table><tr><th>Stage</th><th>What happens</th></tr><tr><td>SonarQube scan and quality gate</td><td>Analyses the application code (core WordPress directories, themes and plugins excluded) and blocks the build on a failed gate</td></tr><tr><td>Build Docker image</td><td>Image built from <code>php:7.4-apache</code> with the PHP extensions the application needs, tagged with a build version</td></tr><tr><td>Start container and provision DB</td><td>Container started; an Ansible playbook restores a test RDS instance from a snapshot by assuming a cross-account role</td></tr><tr><td>Verify</td><td>Application connects to the restored database and serves the site</td></tr><tr><td>Tear down</td><td>Container stopped and the test database removed with a second playbook</td></tr><tr><td>Push to ECR</td><td>Manual approval, then a temporary cross-account role is assumed to authenticate and push</td></tr></table>
 <h2>The container entrypoint</h2>
@@ -46,18 +47,11 @@
 <h2>Next steps</h2>
 <ul><li>Add an image vulnerability scan before the ECR push.</li><li>Move environment-specific values (database host, site URL) out of the image into configuration.</li></ul>
 
-<h2 id="run-it">Run it yourself</h2>
-<ol class="seq">
-<li>Create a SonarQube project and a Jenkins credential for its token.</li>
-<li>Add database and ECR values as Jenkins credentials (never in the repository).</li>
-<li>Point a Jenkins pipeline at <code>Jenkinsfile-1</code> and run it.</li>
-<li>Check the quality gate, watch the container serve the site against the restored test database, then approve the ECR push.</li>
-</ol>
-<pre><code>docker build . -t clixx-image:1.0.0
-docker run --name clixx-cont -p 80:80 -d clixx-image:1.0.0</code></pre>
+<h2>Build it yourself</h2>
+<p>Prerequisites, step-by-step setup, commands and teardown are in the <a class="inline" href="https://github.com/Rclaye/CICD_Image_Pipeline#run-it-yourself">repository README →</a></p>
 <p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
 </main>
 <footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="site.js"></script>
+<script src="site.js?v=2"></script>
 </body>
 </html>

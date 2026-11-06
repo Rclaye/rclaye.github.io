@@ -7,7 +7,7 @@
 <meta name="description" content="Case study: Terraform and Jenkins pipeline building a kubeadm Kubernetes cluster on AWS with Kustomize overlays.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -18,22 +18,23 @@
     <li><a href="clixx.html">Clixx overview</a></li>
     <li><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">Repository</a></li>
   </ul></nav>
-  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Hire me</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Contact</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
   <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
 </div></header>
 <main id="main" class="wrap doc">
 <a class="crumb" href="index.html#projects">‹ Projects / Kubernetes</a><br><span class="eyebrow">Case study</span>
 <h1>Kubernetes on AWS, <span class="grad">built by pipeline</span></h1>
-<p class="lead">A Terraform and Jenkins pipeline that builds a kubeadm cluster on EC2 and deploys Clixx from ECR with Kustomize overlays for dev, staging and prod.</p>
+<p class="lead">A Terraform and Jenkins pipeline that builds a kubeadm cluster on EC2, boots Clixx from ECR, and rolls out per-environment Kustomize overlays for dev, staging and prod.</p>
 <div class="clone"><code>git clone https://github.com/Rclaye/CliXX_k8_Pipeline.git</code><button type="button" class="copy" data-copy="git clone https://github.com/Rclaye/CliXX_k8_Pipeline.git">Copy</button></div>
 <div class="btns"><a class="btn dark" href="https://github.com/Rclaye/CliXX_k8_Pipeline">View repository →</a><a class="btn" href="clixx.html">Clixx overview</a></div>
 
 <h2>Overview</h2>
-<p>Terraform provisions a self-managed Kubernetes cluster on EC2 (one control-plane node and a configurable number of workers), installs the runtime with kubeadm, and deploys the Clixx application from Amazon ECR using Kustomize. A parameterised Jenkins pipeline runs the whole lifecycle for dev, staging or prod.</p>
+<p>Terraform provisions a self-managed Kubernetes cluster on EC2 (one control-plane node and a configurable number of workers), installs the runtime with kubeadm, and starts the Clixx application from Amazon ECR. A parameterised Jenkins pipeline runs the infrastructure lifecycle for dev, staging or prod; a release script then applies the environment's Kustomize overlay.</p>
 <h2>Architecture</h2>
 <div class="diagram"><svg viewBox="0 0 760 260" role="img" aria-label="Architecture flow diagram"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs><g text-anchor="middle"><rect class="bx" x="20" y="100" width="110" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="75.0" y="135.0">Git repo</text><rect class="bx" x="190" y="100" width="130" height="60" rx="10" style="stroke:var(--accent)"/><text class="t" x="255.0" y="128.0">Jenkins</text><text class="s" x="255.0" y="146.0">env + action</text><rect class="bx" x="380" y="30" width="140" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="450.0" y="58.0">Terraform</text><text class="s" x="450.0" y="76.0">S3 state</text><rect class="bx" x="380" y="170" width="140" height="60" rx="10" style="stroke:var(--text)"/><text class="t" x="450.0" y="198.0">Kustomize</text><text class="s" x="450.0" y="216.0">overlays</text><rect class="bx" x="600" y="30" width="140" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="670.0" y="58.0">VPC + EC2</text><text class="s" x="670.0" y="76.0">bastion, nodes</text><rect class="bx" x="600" y="170" width="140" height="60" rx="10" style="stroke:var(--warn)"/><text class="t" x="670.0" y="198.0">K8s cluster</text><text class="s" x="670.0" y="216.0">Clixx from ECR</text></g><g class="ar" marker-end="url(#a)"><path d="M130 130 H190"/><path d="M320 115 L380 65"/><path d="M320 145 L380 195"/><path d="M520 60 H600"/><path d="M520 200 H600"/><path d="M670 90 V170"/></g></svg></div>
+<ol class="flow"><li>Git repo</li><li>Jenkins<small>ENVIRONMENT + ACTION</small></li><li>Terraform<small>S3 state per environment</small></li><li>VPC + EC2<small>bastion, control plane, workers</small></li><li>Kubernetes cluster<small>Clixx from ECR, Kustomize overlays</small></li></ol>
 <h2>What gets built</h2>
-<table><tr><th>Layer</th><th>Implementation</th></tr><tr><td>Network</td><td>VPC with public and private subnets, NAT, and a bastion host for SSH access</td></tr><tr><td>Cluster</td><td>1 control-plane node plus workers (1 / 2 / 3 for dev / staging / prod), bootstrapped from user-data scripts with containerd and kubeadm; Weave Net for pod networking</td></tr><tr><td>Application</td><td>Clixx image pulled from Amazon ECR; Kustomize base with namespace, deployment, service, network policy, HPA and PodDisruptionBudget</td></tr><tr><td>Environments</td><td>Overlays patch replicas and autoscaling: dev 1, staging 2, prod 3 replicas with HPA min 3, max 20 at 60% CPU</td></tr><tr><td>Edge</td><td>Route 53 records and an ACM certificate for the application and Grafana hostnames</td></tr><tr><td>Monitoring</td><td>Prometheus and Grafana installed during cluster bootstrap</td></tr><tr><td>State</td><td>Terraform remote state in S3, one key per environment</td></tr></table>
+<table><tr><th>Layer</th><th>Implementation</th></tr><tr><td>Network</td><td>VPC with public and private subnets, NAT, and a bastion host for SSH access</td></tr><tr><td>Cluster</td><td>1 control-plane node (t3.medium) and 2 workers (t3.large) by default, bootstrapped from user-data scripts with containerd and kubeadm; workers join through a token stored in SSM Parameter Store; Weave Net for pod networking</td></tr><tr><td>Application</td><td>Clixx image pulled from Amazon ECR; Kustomize base with namespace, deployment, service, network policy, HPA and PodDisruptionBudget</td></tr><tr><td>Environments</td><td>Overlays patch replicas, resources and autoscaling: dev 1 replica (HPA 1–3), staging 2 (HPA 2–5), prod 3 (HPA 3–20 at 60% CPU, disruption budget of 2)</td></tr><tr><td>Edge</td><td>Route 53 records and an ACM certificate for the application and Grafana hostnames</td></tr><tr><td>Monitoring</td><td>kube-prometheus-stack (Prometheus, Grafana, Alertmanager) installed with Helm during cluster bootstrap</td></tr><tr><td>State</td><td>Terraform remote state in S3, one key per environment</td></tr></table>
 <h2>Jenkins pipeline</h2>
 <p>The pipeline takes <code>ENVIRONMENT</code> (dev, staging, prod) and <code>ACTION</code> (plan, apply, destroy) as parameters.</p>
 <ol class="seq">
@@ -42,48 +43,42 @@
 <li>Initialise against the environment's S3 state key</li>
 <li>Plan and review</li>
 <li>Manual approval gate</li>
-<li>Deploy, then post-deploy validation and a health check</li>
+<li>Apply the saved plan, then post-deploy validation and an HTTP health check</li>
 <li>Separate destroy path, then a deployment summary</li>
 </ol>
 <h2>Design decisions</h2>
 <ul>
 <li><strong>One codebase, three environments.</strong> Variable files and Kustomize overlays carry the differences, so staging behaves like prod at smaller scale.</li>
-<li><strong>Kustomize for releases.</strong> Base manifests stay generic; overlays patch replicas, HPA and PDB per environment.</li>
+<li><strong>Kustomize for releases.</strong> Base manifests stay generic; overlays patch replicas, HPA and PDB per environment. <code>scripts/deploy-kustomize.sh</code> shows a diff, asks for confirmation in prod, and rolls back automatically if the rollout fails.</li>
 <li><strong>Self-managed control plane.</strong> Building the cluster with kubeadm exposed how nodes join, how networking and runtime fit together, and what a managed service like EKS hides.</li>
 <li><strong>Guardrails before apply.</strong> Lint, scan and cost checks run before a human approves the plan.</li>
 </ul>
-<h2>Evidence</h2>
+<h2 id="evidence">Evidence</h2>
+<h3>Recorded run</h3>
+<p class="caption">Silent clips from a screen recording of build #7 (December 2025). The browser address bar is cropped out.</p>
+<div class="clips">
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-jenkins-run.mp4" poster="assets/evidence/clips/k8s-jenkins-run.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Starting a run: silent screen recording"></video><figcaption><span class="len">5s · no audio</span><b>Starting a run</b>Build with Parameters (runner, Apply or Destroy), then the stage view of earlier runs: the deploy stage takes 16–18 minutes.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-approval-gate.mp4" poster="assets/evidence/clips/k8s-approval-gate.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Approval gate: silent screen recording"></video><figcaption><span class="len">5s · no audio</span><b>Approval gate</b>The pipeline pauses for a human before Terraform changes anything; the console records who approved.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-apiserver-slo.mp4" poster="assets/evidence/clips/k8s-apiserver-slo.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · API server: silent screen recording"></video><figcaption><span class="len">7s · no audio</span><b>Grafana · API server</b>Kubernetes API server dashboard: 100% availability and read SLIs for the cluster.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-cluster-resources.mp4" poster="assets/evidence/clips/k8s-cluster-resources.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · cluster resources: silent screen recording"></video><figcaption><span class="len">10s · no audio</span><b>Grafana · cluster resources</b>CPU and memory by namespace: kube-system, monitoring and the Clixx workload in default.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-pod-cpu.mp4" poster="assets/evidence/clips/k8s-pod-cpu.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · per-pod CPU: silent screen recording"></video><figcaption><span class="len">9s · no audio</span><b>Grafana · per-pod CPU</b>CPU usage for each clixx-web-deployment replica.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-kubelet.mp4" poster="assets/evidence/clips/k8s-kubelet.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · kubelets: silent screen recording"></video><figcaption><span class="len">10s · no audio</span><b>Grafana · kubelets</b>3 kubelets running (1 control plane + 2 workers), 22 pods and 37 containers.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-destroy-gate.mp4" poster="assets/evidence/clips/k8s-destroy-gate.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Gated teardown: silent screen recording"></video><figcaption><span class="len">9s · no audio</span><b>Gated teardown</b>“Deployment successful! Destroy environment?” – after approval, the pipeline removes the SSM join command and runs terraform destroy with the variable file masked.</figcaption></figure>
+</div>
+<h3>Screenshots</h3>
 <div class="shots">
 <figure class="fig"><img src="assets/evidence/kubectl-kube-system-pods.png" alt="kubectl get pods in kube-system on one master and two workers" loading="lazy"><figcaption>Control-plane and add-on pods across 1 master and 2 workers</figcaption></figure>
 <figure class="fig"><img src="assets/evidence/kubectl-scale-deployment.png" alt="kubectl scale deployment from 2 to 4 replicas and back" loading="lazy"><figcaption>Manual scaling test: 2 to 4 to 2 replicas</figcaption></figure>
 <figure class="fig"><img src="assets/evidence/clixx-storefront.png" alt="Clixx Retail storefront" loading="lazy"><figcaption>Clixx storefront served from the cluster (address and domain redacted)</figcaption></figure>
-<figure class="fig"><img src="assets/evidence/grafana-alertmanager-dashboard.png" alt="Grafana Alertmanager dashboard backed by Prometheus" loading="lazy"><figcaption>Grafana dashboard on Prometheus (reference install from the course guide)</figcaption></figure>
 </div>
 <h2>Next steps</h2>
-<ul><li>Move delivery to Argo CD so Git, not the pipeline, applies application changes.</li><li>Evaluate managed EKS for the control plane.</li><li>Add current Grafana captures from this cluster.</li></ul>
+<ul><li>Move delivery to Argo CD so Git, not the pipeline, applies application changes.</li><li>Evaluate managed EKS for the control plane.</li><li>Run the Kustomize rollout from the pipeline instead of a separate script.</li></ul>
 
-<h2 id="run-it">Run it yourself</h2>
-<p>Allow about 20 minutes for the cluster to initialise. Replace the example names with your own.</p>
-<h3>Prerequisites</h3>
-<ul><li>An AWS account with an S3 bucket for Terraform state</li><li>An ECR repository holding the Clixx image</li><li>A Route 53 hosted zone and an ACM certificate for your domain</li><li>Jenkins with your variable file stored as a credential, or Terraform on your machine</li></ul>
-<h3>Steps</h3>
-<ol class="seq">
-<li>Clone the repository and create your variable file from <code>vars.tf</code> (never commit it).</li>
-<li>In Jenkins choose <em>Build with Parameters</em>: pick <code>ENVIRONMENT</code> (dev, staging, prod) and <code>ACTION</code> (plan, apply, destroy).</li>
-<li>Review the plan, approve, and wait roughly 20 minutes for the cluster to initialise.</li>
-<li>Connect through the bastion to the control plane and check the cluster.</li>
-<li>Destroy the environment when finished.</li>
-</ol>
-<pre><code>terraform init   -backend-config="bucket=YOUR_STATE_BUCKET"   -backend-config="key=dev/terraform.tfstate"   -backend-config="region=us-east-1"
-terraform plan  -var-file=terraform.tfvars
-terraform apply -var-file=terraform.tfvars
-
-ssh -J ubuntu@BASTION_IP ubuntu@CONTROL_PLANE_IP
-kubectl get nodes
-kubectl get pods -A</code></pre>
+<h2>Build it yourself</h2>
+<p>Prerequisites, step-by-step setup, commands and teardown are in the <a class="inline" href="https://github.com/Rclaye/CliXX_k8_Pipeline#run-it-yourself">repository README →</a></p>
 <p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
 </main>
 <footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="site.js"></script>
+<script src="site.js?v=2"></script>
 </body>
 </html>

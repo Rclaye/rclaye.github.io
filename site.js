@@ -20,3 +20,20 @@
     try{navigator.clipboard.writeText(t).then(done,done)}catch(e){done()}
   }});
 })();
+(function(){
+  // Silent evidence clips: play only while on screen; respect reduced motion.
+  var vids=document.querySelectorAll('video.clip-video');
+  if(!vids.length)return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  vids.forEach(function(v){
+    v.muted=true;
+    if(reduce){v.controls=true;return}
+    v.addEventListener('click',function(){v.paused?v.play():v.pause()});
+  });
+  if(reduce||!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    var v=e.target;
+    if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause();
+  })},{threshold:.5});
+  vids.forEach(function(v){io.observe(v)});
+})();

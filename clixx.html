@@ -7,7 +7,7 @@
 <meta name="description" content="Case study: the Clixx retail application evolved from a monolith on EC2 to ECS and a Terraform-built Kubernetes cluster with Jenkins pipelines.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -15,27 +15,29 @@
   <a class="logo" href="index.html#home"><b>RC</b> Richard Claye</a>
   <nav aria-label="Primary"><ul id="navlist">
     <li><a href="index.html#projects">← All projects</a></li>
+    <li><a href="docs/clixx/index.html">Docs</a></li>
     <li><a href="https://github.com/rclaye">GitHub</a></li>
   </ul></nav>
-  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Hire me</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Contact</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
   <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
 </div></header>
 
 <main id="main" class="wrap doc">
 <a class="crumb" href="index.html#projects">‹ Projects / Clixx</a><br><span class="eyebrow">Case study · Featured project</span>
 <h1>Clixx <span class="grad">Platform Evolution</span></h1>
-<p class="lead">One retail application (WordPress/WooCommerce), three generations of platform: a monolith on EC2 behind an ALB, a containerised ECS build, and a Kubernetes cluster provisioned by Terraform and delivered through a governed Jenkins pipeline.</p>
+<p class="lead">One retail application (WordPress/WooCommerce), three generations of platform: a monolith on EC2 behind an ALB, a containerized ECS build, and a Kubernetes cluster provisioned by Terraform and delivered through a governed Jenkins pipeline.</p>
+<div class="btns"><a class="btn dark" href="docs/clixx/index.html">Documentation site →</a><a class="btn" href="writing/ecs-vs-kubernetes.html">Read: ECS or Kubernetes?</a></div>
 
 <h2>Platform at a glance</h2>
 <table>
 <tr><th>Capability</th><th>Implementation</th></tr>
-<tr><td>Infrastructure</td><td>Terraform, with a modular layout (VPC, compute, database, load balancer, storage) and dev / staging / prod variable files</td></tr>
+<tr><td>Infrastructure</td><td>Terraform split by concern (VPC, bastion, nodes, database, load balancer, DNS), with S3 remote state and one state key per environment</td></tr>
 <tr><td>Compute (Gen 1)</td><td>EC2 Auto Scaling Group from a baked AMI, behind an Application Load Balancer, with bastion access</td></tr>
-<tr><td>Compute (Gen 2)</td><td>Amazon ECS build of the containerised application</td></tr>
+<tr><td>Compute (Gen 2)</td><td>Amazon ECS build of the containerized application</td></tr>
 <tr><td>Compute (Gen 3)</td><td>Kubernetes cluster on EC2 (1 control-plane node plus workers), bootstrapped with Terraform and user-data scripts</td></tr>
 <tr><td>Images</td><td>Docker image stored in Amazon ECR</td></tr>
-<tr><td>Data</td><td>Amazon RDS MySQL restored from snapshot; Amazon EFS for shared content</td></tr>
-<tr><td>Delivery</td><td>Kustomize base and overlays; Horizontal Pod Autoscaler in prod</td></tr>
+<tr><td>Data</td><td>Amazon RDS MySQL 8.0 restored from a snapshot at build time; Amazon EFS for shared media in the EC2 generation</td></tr>
+<tr><td>Delivery</td><td>Kustomize base and per-environment overlays, each with its own Horizontal Pod Autoscaler range</td></tr>
 <tr><td>CI/CD</td><td>Jenkins parameterised pipeline: lint, validate, security scan, cost estimate, plan, approval, apply/destroy</td></tr>
 <tr><td>DNS / TLS</td><td>Route 53 records and ACM certificates for the application and Grafana</td></tr>
 <tr><td>Observability</td><td>Prometheus and Grafana installed during cluster bootstrap</td></tr>
@@ -43,7 +45,7 @@
 
 <h2>Design focus</h2>
 <ul>
-<li><strong>Environment parity</strong> – one codebase, dev/staging/prod selected by tfvars and Kustomize overlays.</li>
+<li><strong>Environment parity</strong> – one codebase; the pipeline's <code>ENVIRONMENT</code> parameter picks the state key and the Kustomize overlay.</li>
 <li><strong>Safe change</strong> – every apply passes lint, validation, security scan and a manual approval gate.</li>
 <li><strong>Remote state</strong> – Terraform state in S3, separate key per environment.</li>
 <li><strong>Repeatability</strong> – the whole stack can be created and destroyed from a pipeline run.</li>
@@ -64,25 +66,26 @@
 <g class="ar" marker-end="url(#a)"><path d="M130 145 H200"/><path d="M330 130 L410 70"/><path d="M330 160 L410 220"/><path d="M560 60 H620"/><path d="M560 230 H620"/></g>
 </svg>
 </div>
-<p class="note">Simplified view of the Kubernetes pipeline. Replace with your own exported diagram in <code>assets/</code> if you have one.</p>
+<ol class="flow"><li>Git repo<small>source of truth</small></li><li>Jenkins<small>gates + approval</small></li><li>Terraform<small>VPC, RDS, Route 53, ACM</small></li><li>Kubernetes cluster<small>image from ECR, Kustomize overlays</small></li></ol>
+<p class="caption">Simplified view of the Kubernetes generation. The <a href="docs/clixx/architecture.html">architecture docs</a> cover each layer.</p>
 
 <h2>Evolution</h2>
 <table>
 <tr><th>Stage</th><th>What it proved</th></tr>
 <tr><td>Monolith on EC2</td><td>Baked AMI, Auto Scaling Group, ALB with HTTPS, RDS restored from snapshot, EFS-backed content</td></tr>
-<tr><td>Modular Terraform</td><td>Refactored into reusable modules with dev, staging and prod environments</td></tr>
-<tr><td>ECS</td><td>Containerised the application and ran it on Amazon ECS</td></tr>
+<tr><td>Structured Terraform</td><td>Split into per-concern files with remote state in S3 and a separate state key per environment</td></tr>
+<tr><td>ECS</td><td>Containerized the application and ran it on Amazon ECS</td></tr>
 <tr><td>Kubernetes</td><td>Self-built cluster, ECR images, Kustomize overlays, HPA, Prometheus and Grafana</td></tr>
 </table>
 
 <h2>Environments</h2>
 <table>
-<tr><th>Environment</th><th>Worker nodes</th><th>App replicas</th><th>Autoscaling</th></tr>
-<tr><td>dev</td><td>1</td><td>1</td><td>–</td></tr>
-<tr><td>staging</td><td>2</td><td>2</td><td>–</td></tr>
-<tr><td>prod</td><td>3</td><td>3</td><td>HPA: min 3, max 20, target 60% CPU</td></tr>
+<tr><th>Environment</th><th>App replicas</th><th>Autoscaling (HPA)</th><th>Disruption budget</th></tr>
+<tr><td>dev</td><td>1</td><td>1–3 pods, 70% CPU / 80% memory</td><td>base</td></tr>
+<tr><td>staging</td><td>2</td><td>2–5 pods, 70% CPU / 80% memory</td><td>base</td></tr>
+<tr><td>prod</td><td>3</td><td>3–20 pods, 60% CPU</td><td>min 2 available</td></tr>
 </table>
-<p class="note">These figures come from the repo's tfvars and Kustomize overlays (what the code deploys by default). Add the values from your live run if they differ.</p>
+<p class="caption">From the Kustomize overlays in <code>k8s/overlays/</code>. The cluster itself is 1 control-plane node (t3.medium) and 2 workers (t3.large) by default (<code>k8s_worker_count</code>).</p>
 
 <h2>Pipeline governance</h2>
 <ol class="seq">
@@ -96,15 +99,15 @@
 </ol>
 
 <h2>Recovery validation</h2>
-<p>I ran a full recovery exercise on <strong>February 15, 2025</strong>. The database was restored from an RDS snapshot at run time. EFS content was either restored or an existing persistent file system was reattached, so shared content survives rebuilds.</p>
+<p>On <strong>February 15, 2025</strong> I tore the stack down and rebuilt it from the pipeline. The database came back from an RDS snapshot at build time, so the storefront came back with its existing data instead of an empty install. The <a href="docs/clixx/recovery.html">recovery runbook</a> has the full sequence.</p>
 <table>
-<tr><th>Outcome</th><th>Result</th></tr>
-<tr><td>Worker nodes in the run</td><td>12</td></tr>
-<tr><td>Media files verified</td><td>92 <span class="pill">SAMPLE</span></td></tr>
-<tr><td>Live replicas / HPA</td><td>2 replicas, HPA min 2 / max 6 <span class="pill">SAMPLE</span></td></tr>
-<tr><td>Public endpoints</td><td>https://ecs.stack-claye.com, https://grafana.stack-claye.com <span class="pill">UNVERIFIED</span></td></tr>
+<tr><th>Check</th><th>Result</th><th>Source</th></tr>
+<tr><td>Cluster rebuilt</td><td>1 control-plane node + 2 workers, all <code>Ready</code></td><td>Terraform defaults; <code>kubectl</code> capture below</td></tr>
+<tr><td>Database</td><td>RDS MySQL 8.0 restored from snapshot</td><td><code>snapshot_identifier</code> in <code>main.tf</code></td></tr>
+<tr><td>Application</td><td>2 replicas of <code>clixx-image-1.0.42</code> from ECR</td><td>Bootstrap manifest</td></tr>
+<tr><td>Scaling</td><td>Scaled 2 → 4 → 2 replicas by hand</td><td><code>kubectl</code> capture below</td></tr>
+<tr><td>Storefront</td><td>Served from the rebuilt cluster</td><td>Screenshot below</td></tr>
 </table>
-<p class="note"><strong>Placeholder values:</strong> rows tagged SAMPLE use example figures and UNVERIFIED rows come from the repo README. Replace them with numbers from your live run, then delete the tags.</p>
 
 <h2>Related case studies</h2>
 <table>
@@ -124,6 +127,13 @@
 </ul>
 
 <h2>Operational evidence</h2>
+<p class="caption">Silent clips from recorded runs (December 2025). More on the <a href="kubernetes.html#evidence">Kubernetes</a> and <a href="ecs.html#evidence">ECS</a> case studies and the <a href="docs/clixx/evidence.html">evidence page</a>.</p>
+<div class="clips">
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-jenkins-run.mp4" poster="assets/evidence/clips/k8s-jenkins-run.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Starting a run: silent screen recording"></video><figcaption><span class="len">5s · no audio</span><b>Starting a run</b>Build with Parameters (runner, Apply or Destroy), then the stage view of earlier runs: the deploy stage takes 16–18 minutes.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-kubelet.mp4" poster="assets/evidence/clips/k8s-kubelet.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Grafana · kubelets: silent screen recording"></video><figcaption><span class="len">10s · no audio</span><b>Grafana · kubelets</b>3 kubelets running (1 control plane + 2 workers), 22 pods and 37 containers.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/ecs-service-healthy.mp4" poster="assets/evidence/clips/ecs-service-healthy.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="ECS service healthy: silent screen recording"></video><figcaption><span class="len">5s · no audio</span><b>ECS service healthy</b>clixx-app-service at 2/2 tasks running; both tasks Running and Healthy behind the load balancer. Cluster ARN pixelated.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/k8s-destroy-gate.mp4" poster="assets/evidence/clips/k8s-destroy-gate.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Gated teardown: silent screen recording"></video><figcaption><span class="len">9s · no audio</span><b>Gated teardown</b>“Deployment successful! Destroy environment?” – after approval, the pipeline removes the SSM join command and runs terraform destroy with the variable file masked.</figcaption></figure>
+</div>
 <div class="shots">
 <figure class="fig"><img src="assets/evidence/jenkins-terraform-stage-view.png" alt="Jenkins stage view: checkout, initial approval, terraform init, plan, final approval, apply" loading="lazy"><figcaption>Jenkins Terraform pipeline with two approval gates</figcaption></figure>
 <figure class="fig"><img src="assets/evidence/jenkins-packer-inspector-stage-view.png" alt="Jenkins stage view: Packer AMI build, Terraform, instance build, vulnerability scan and report" loading="lazy"><figcaption>Golden AMI pipeline: build, launch, scan, report</figcaption></figure>
@@ -132,13 +142,12 @@
 <figure class="fig"><img src="assets/evidence/kubectl-kube-system-pods.png" alt="kubectl get pods in kube-system showing control plane, kube-proxy and weave-net pods running on the master and two workers" loading="lazy"><figcaption>Control plane and add-on pods running across 1 master and 2 workers</figcaption></figure>
 <figure class="fig"><img src="assets/evidence/kubectl-scale-deployment.png" alt="kubectl scale deployment from 2 to 4 replicas and back to 2" loading="lazy"><figcaption>Manual scaling test: 2 to 4 to 2 replicas</figcaption></figure>
 <figure class="fig"><img src="assets/evidence/clixx-storefront.png" alt="Clixx Retail storefront homepage served from the cluster" loading="lazy"><figcaption>Clixx storefront served by the cluster (address and domain redacted)</figcaption></figure>
-<figure class="fig"><img src="assets/evidence/grafana-alertmanager-dashboard.png" alt="Grafana Alertmanager overview dashboard backed by Prometheus" loading="lazy"><figcaption>Grafana dashboard backed by Prometheus (reference install from the course guide)</figcaption></figure>
 </div>
-<p class="note">Jenkins and Inspector captures are from an earlier build of the pipeline, and the Grafana capture comes from the course guide rather than my own cluster. Names, hostnames and addresses have been removed. Replace with current captures as they are taken.</p>
+<p class="caption">Jenkins and Inspector captures are from an earlier build of the pipeline. Names, hostnames and addresses have been removed.</p>
 
 <p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
 </main>
 <footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="site.js"></script>
+<script src="site.js?v=2"></script>
 </body>
 </html>
