@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Overview | Clixx Platform Docs</title>
 <meta name="description" content="Documentation for the Clixx platform: one WordPress/WooCommerce store on EC2, Amazon ECS and Kubernetes, built by Jenkins and Terraform.">
+<link rel="canonical" href="https://rclaye.github.io/docs/clixx/index.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Richard Claye">
+<meta property="og:title" content="Overview | Clixx Platform Docs"><meta property="og:description" content="Documentation for the Clixx platform: one WordPress/WooCommerce store on EC2, Amazon ECS and Kubernetes, built by Jenkins and Terraform.">
+<meta property="og:url" content="https://rclaye.github.io/docs/clixx/index.html"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14140f">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../styles.css?v=13">
+<link rel="stylesheet" href="../../styles.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -27,11 +34,12 @@
 <span class="eyebrow">Documentation</span>
 <h1>Clixx <span class="grad">platform docs</span></h1>
 <p class="lead">Reference documentation for the Clixx retail platform: how it is built, how it is delivered, how to recover it, and why it looks the way it does. The <a href="../../clixx.html">case study</a> tells the story; these pages hold the detail.</p>
+<p class="caption origin">Clixx is a WordPress/WooCommerce reference app provided by Stack IT Solutions; the infrastructure, pipelines and documentation here are my work.</p>
 
 <h2>Platform at a glance</h2>
 <table>
 <tr><th>Generation</th><th>Runs on</th><th>Delivered by</th><th>Repository</th></tr>
-<tr><td>Image</td><td>Docker image in Amazon ECR</td><td>Jenkins: SonarQube, Docker, Ansible test DB, approval, push</td><td><a href="https://github.com/Rclaye/CICD_Image_Pipeline">CICD_Image_Pipeline</a></td></tr>
+<tr><td>Image</td><td>Docker image in Amazon ECR</td><td>Jenkins: SonarQube, Docker, Ansible test DB, approval, push</td><td><a href="../../image-pipeline.html">Case study</a> (repo private)</td></tr>
 <tr><td>Gen 1 · EC2</td><td>Golden AMI, Auto Scaling group behind an ALB, RDS, EFS</td><td>Jenkins: Packer, Terraform, Inspector scan</td><td><a href="https://github.com/Rclaye/CLIXX-AMI-BUILD">CLIXX-AMI-BUILD</a></td></tr>
 <tr><td>Gen 2 · ECS</td><td>ECS on an Auto Scaling group, NLB, RDS</td><td>Jenkins: Packer ECS AMI, Terraform plan/apply</td><td><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">CLIXX_ECS_PIPELINE</a></td></tr>
 <tr><td>Gen 3 · Kubernetes</td><td>kubeadm cluster on EC2, ALB, RDS Multi-AZ</td><td>Jenkins: pre-flight checks, plan, approval, apply; Kustomize rollout</td><td><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">CliXX_k8_Pipeline</a></td></tr>
@@ -60,6 +68,6 @@
 </main>
 </div>
 <footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="../../site.js?v=2"></script>
+<script src="../../site.js?v=3"></script>
 </body>
 </html>

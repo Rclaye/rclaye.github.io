@@ -210,3 +210,7 @@ a.inline,.doc p a:not(.btn),.doc li a:not(.btn),.doc td a{border-bottom:1.5px so
 .role ul:not(.tags) li{margin:6px 0}
 .edu{color:var(--muted);margin:20px 0 0;font-size:15px}
 .edu b{color:var(--text)}
+/* launch additions */
+.links .private{color:var(--faint);font:500 12.5px var(--mono);align-self:center}
+.caption.origin{max-width:640px;margin:0 0 18px}
+.notfound{min-height:60vh;display:grid;align-content:center;padding:80px 20px}

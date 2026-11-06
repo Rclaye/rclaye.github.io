@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Container Image Pipeline | Richard Claye</title>
 <meta name="description" content="Case study: Jenkins pipeline with SonarQube, Docker, Ansible and Amazon ECR.">
+<link rel="canonical" href="https://rclaye.github.io/image-pipeline.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Richard Claye">
+<meta property="og:title" content="Container Image Pipeline | Richard Claye"><meta property="og:description" content="Case study: Jenkins pipeline with SonarQube, Docker, Ansible and Amazon ECR.">
+<meta property="og:url" content="https://rclaye.github.io/image-pipeline.html"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14140f">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -16,7 +23,6 @@
   <nav aria-label="Primary"><ul id="navlist">
     <li><a href="index.html#projects">← All projects</a></li>
     <li><a href="clixx.html">Clixx overview</a></li>
-    <li><a href="https://github.com/Rclaye/CICD_Image_Pipeline">Repository</a></li>
   </ul></nav>
   <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Contact</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
   <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
@@ -25,8 +31,9 @@
 <a class="crumb" href="index.html#projects">‹ Projects / Image pipeline</a><br><span class="eyebrow">Case study</span>
 <h1>Container image pipeline: <span class="grad">scan, test, push</span></h1>
 <p class="lead">Jenkins, SonarQube, Docker and Ansible build a Clixx image, prove it against a restored database, and push it to Amazon ECR after approval.</p>
-<div class="clone"><code>git clone https://github.com/Rclaye/CICD_Image_Pipeline.git</code><button type="button" class="copy" data-copy="git clone https://github.com/Rclaye/CICD_Image_Pipeline.git">Copy</button></div>
-<div class="btns"><a class="btn dark" href="https://github.com/Rclaye/CICD_Image_Pipeline">View repository →</a><a class="btn" href="clixx.html">Clixx overview</a></div>
+<p class="caption origin">Clixx is a WordPress/WooCommerce reference app provided by Stack IT Solutions; the infrastructure, pipelines and documentation here are my work.</p>
+<p class="note">This repository is private while its history is cleaned up. The pipeline design, stages and evidence are documented in full below; I'm happy to walk through the code in an interview.</p>
+<div class="btns"><a class="btn dark" href="clixx.html">Clixx overview →</a><a class="btn" href="index.html#contact">Ask for a walkthrough</a></div>
 
 <h2>Overview</h2>
 <p>This pipeline turns the Clixx WordPress application into a tested container image in Amazon ECR. It scans the code, builds the image, proves it against a real database, tears the test resources down, and pushes only after a manual approval.</p>
@@ -47,11 +54,9 @@
 <h2>Next steps</h2>
 <ul><li>Add an image vulnerability scan before the ECR push.</li><li>Move environment-specific values (database host, site URL) out of the image into configuration.</li></ul>
 
-<h2>Build it yourself</h2>
-<p>Prerequisites, step-by-step setup, commands and teardown are in the <a class="inline" href="https://github.com/Rclaye/CICD_Image_Pipeline#run-it-yourself">repository README →</a></p>
 <p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
 </main>
 <footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="site.js?v=2"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>

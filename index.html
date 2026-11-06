@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Richard Claye | Senior Cloud &amp; Platform Engineer</title>
 <meta name="description" content="Richard Claye – Senior Cloud &amp; Platform Engineer. Production AWS, Terraform and CloudFormation, EKS and ECS, CI/CD and DevSecOps, observability, Python and Bash automation. Case studies and recorded runs.">
+<link rel="canonical" href="https://rclaye.github.io/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Richard Claye">
+<meta property="og:title" content="Richard Claye | Senior Cloud &amp; Platform Engineer"><meta property="og:description" content="Richard Claye – Senior Cloud &amp; Platform Engineer. Production AWS, Terraform and CloudFormation, EKS and ECS, CI/CD and DevSecOps, observability, Python and Bash automation. Case studies and recorded runs.">
+<meta property="og:url" content="https://rclaye.github.io/"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14140f">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -33,9 +40,9 @@
     <div class="btns"><a class="btn dark" href="#projects">View projects</a><a class="btn" href="#experience">View experience</a></div>
     <ul class="tags"><li>AWS</li><li>Terraform</li><li>CloudFormation</li><li>Kubernetes</li><li>Docker</li><li>Ansible</li><li>Jenkins</li><li>GitHub Actions</li><li>Python</li><li>Bash</li><li>Prometheus</li></ul>
   </div>
-  <div class="blueprint" aria-label="Portrait placeholder">
+  <div class="blueprint">
     <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-    <div class="avatar"><!-- Replace with: <img src="assets/richard.jpg" alt="Richard Claye"> -->RC</div>
+    <div class="avatar"><img src="assets/richard.jpg" alt="Portrait of Richard Claye" width="600" height="600" decoding="async" onerror="this.remove()">RC</div>
   </div>
 </div>
 <div class="wrap"><ol class="steps" aria-label="Delivery lifecycle">
@@ -128,13 +135,13 @@
       <ul class="tags"><li>Terraform</li><li>Kubernetes</li><li>Jenkins</li><li>ECR</li><li>Prometheus</li></ul>
       <div class="links"><a href="clixx.html">Read the case study →</a><a href="docs/clixx/index.html">Documentation site</a><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">Repository</a></div>
     </article>
-    <article class="card proj" data-cat="platform"><span class="badge b-feat">Completed</span><span class="cat">Project 02 · Platform</span><h3>Kubernetes on AWS pipeline</h3><p>Terraform and Jenkins build a kubeadm cluster on EC2 and deploy Clixx from ECR with Kustomize overlays: 1, 2 and 3 replicas for dev, staging and prod, and a prod autoscaler from 3 to 20.</p><ul class="tags"><li>Terraform</li><li>Kubernetes</li><li>Kustomize</li><li>Jenkins</li></ul><div class="links"><a href="kubernetes.html">Read the case study →</a><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">Repository</a></div></article>
-    <article class="card proj" data-cat="platform"><span class="badge b-feat">Completed</span><span class="cat">Project 03 · Platform</span><h3>Clixx on Amazon ECS</h3><p>Containerized Clixx, ran it on ECS by hand to learn the moving parts, then automated it: Jenkins bakes a versioned AMI with Packer and deploys the full ECS stack across accounts.</p><ul class="tags"><li>ECS</li><li>Packer</li><li>Terraform</li><li>Jenkins</li></ul><div class="links"><a href="ecs.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">Repository</a></div></article>
-    <article class="card proj" data-cat="cicd"><span class="badge b-feat">Completed</span><span class="cat">Project 04 · CI/CD</span><h3>Golden AMI pipeline</h3><p>Packer builds a versioned AMI shared across accounts, Terraform launches it, and Amazon Inspector scans it with Slack notifications at each stage.</p><ul class="tags"><li>Packer</li><li>Inspector</li><li>Terraform</li><li>Jenkins</li></ul><div class="links"><a href="golden-ami.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX-AMI-BUILD">Repository</a></div></article>
-    <article class="card proj" data-cat="cicd"><span class="badge b-feat">Completed</span><span class="cat">Project 05 · CI/CD</span><h3>Container image pipeline</h3><p>SonarQube quality gate, Docker build, Ansible-provisioned test database and an approval-gated push to Amazon ECR.</p><ul class="tags"><li>SonarQube</li><li>Docker</li><li>Ansible</li><li>ECR</li></ul><div class="links"><a href="image-pipeline.html">Read the case study →</a><a href="https://github.com/Rclaye/CICD_Image_Pipeline">Repository</a></div></article>
-    <article class="card proj" data-cat="networking"><span class="badge b-feat">Completed</span><span class="cat">Project 06 · Networking</span><h3>Multi-AZ network architecture</h3><p>Reusable Terraform VPC: 12 subnets across six tiers, NAT gateway per AZ and per-AZ private routing for isolation and fault tolerance.</p><ul class="tags"><li>VPC</li><li>NAT</li><li>Route tables</li><li>Terraform</li></ul><div class="links"><a href="networking.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE/blob/main/instances/vpc.tf">Network code</a></div></article>
+    <article class="card proj" data-cat="platform"><span class="cat">Project 02 · Platform</span><h3>Kubernetes on AWS pipeline</h3><p>Terraform and Jenkins build a kubeadm cluster on EC2 and deploy Clixx from ECR with Kustomize overlays: 1, 2 and 3 replicas for dev, staging and prod, and a prod autoscaler from 3 to 20.</p><ul class="tags"><li>Terraform</li><li>Kubernetes</li><li>Kustomize</li><li>Jenkins</li></ul><div class="links"><a href="kubernetes.html">Read the case study →</a><a href="https://github.com/Rclaye/CliXX_k8_Pipeline">Repository</a></div></article>
+    <article class="card proj" data-cat="platform"><span class="cat">Project 03 · Platform</span><h3>Clixx on Amazon ECS</h3><p>Containerized Clixx, ran it on ECS by hand to learn the moving parts, then automated it: Jenkins bakes a versioned AMI with Packer and deploys the full ECS stack across accounts.</p><ul class="tags"><li>ECS</li><li>Packer</li><li>Terraform</li><li>Jenkins</li></ul><div class="links"><a href="ecs.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE">Repository</a></div></article>
+    <article class="card proj" data-cat="cicd"><span class="cat">Project 04 · CI/CD</span><h3>Golden AMI pipeline</h3><p>Packer builds a versioned AMI shared across accounts, Terraform launches it, and Amazon Inspector scans it with Slack notifications at each stage.</p><ul class="tags"><li>Packer</li><li>Inspector</li><li>Terraform</li><li>Jenkins</li></ul><div class="links"><a href="golden-ami.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX-AMI-BUILD">Repository</a></div></article>
+    <article class="card proj" data-cat="cicd"><span class="cat">Project 05 · CI/CD</span><h3>Container image pipeline</h3><p>SonarQube quality gate, Docker build, Ansible-provisioned test database and an approval-gated push to Amazon ECR.</p><ul class="tags"><li>SonarQube</li><li>Docker</li><li>Ansible</li><li>ECR</li></ul><div class="links"><a href="image-pipeline.html">Read the case study →</a><span class="private">Repository private</span></div></article>
+    <article class="card proj" data-cat="networking"><span class="cat">Project 06 · Networking</span><h3>Multi-AZ network architecture</h3><p>Reusable Terraform VPC: 12 subnets across six tiers, NAT gateway per AZ and per-AZ private routing for isolation and fault tolerance.</p><ul class="tags"><li>VPC</li><li>NAT</li><li>Route tables</li><li>Terraform</li></ul><div class="links"><a href="networking.html">Read the case study →</a><a href="https://github.com/Rclaye/CLIXX_ECS_PIPELINE/blob/main/instances/vpc.tf">Network code</a></div></article>
     <!-- Project 07 hidden until it has a repo and case study:
-    <article class="card proj" data-cat="ai"><span class="badge b-feat">Completed</span><span class="cat">Project 07 · AI platform</span><h3>LocalMind on-device AI</h3><p>Self-hosted AI orchestration with Ollama and local LLMs, MCP tool execution in sandboxed Docker containers, and dynamic model routing.</p><ul class="tags"><li>Ollama</li><li>MCP</li><li>Docker</li></ul></article>
+    <article class="card proj" data-cat="ai"><span class="cat">Project 07 · AI platform</span><h3>LocalMind on-device AI</h3><p>Self-hosted AI orchestration with Ollama and local LLMs, MCP tool execution in sandboxed Docker containers, and dynamic model routing.</p><ul class="tags"><li>Ollama</li><li>MCP</li><li>Docker</li></ul></article>
     -->
   </div>
 </div></section>
@@ -169,6 +176,6 @@
 </main>
 
 <footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#home">Back to top ↑</a></div></footer>
-<script src="site.js?v=2"></script>
+<script src="site.js?v=3"></script>
 </body>
 </html>

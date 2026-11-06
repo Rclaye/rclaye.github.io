@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pipelines | Clixx Platform Docs</title>
 <meta name="description" content="The four Clixx Jenkins pipelines: container image, golden AMI, ECS and Kubernetes, with stages, gates and credentials.">
+<link rel="canonical" href="https://rclaye.github.io/docs/clixx/pipelines.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Richard Claye">
+<meta property="og:title" content="Pipelines | Clixx Platform Docs"><meta property="og:description" content="The four Clixx Jenkins pipelines: container image, golden AMI, ECS and Kubernetes, with stages, gates and credentials.">
+<meta property="og:url" content="https://rclaye.github.io/docs/clixx/pipelines.html"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14140f">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../styles.css?v=13">
+<link rel="stylesheet" href="../../styles.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -29,7 +36,7 @@
 <p class="lead">Four Jenkins pipelines, all defined as code in their repositories. A human approves before anything is created, pushed or destroyed.</p>
 <ol class="flow"><li>Image pipeline<small>scan, build, test, push to ECR</small></li><li>Golden AMI / ECS AMI<small>Packer, versioned by build number</small></li><li>Terraform plan<small>saved and reviewed</small></li><li>Approval gate<small>human decision</small></li><li>Apply<small>EC2, ECS or Kubernetes</small></li><li>Verify<small>health check, scan, rollout status</small></li></ol>
 
-<h2>Container image · <a href="https://github.com/Rclaye/CICD_Image_Pipeline">CICD_Image_Pipeline</a></h2>
+<h2>Container image · <a href="../../image-pipeline.html">case study</a></h2>
 <ol class="seq">
 <li>SonarQube scan; the quality gate aborts the build on failure</li>
 <li>Docker build from <code>php:7.4-apache</code>, tagged <code>1.0.BUILD_NUMBER</code></li>
@@ -83,6 +90,6 @@
 </main>
 </div>
 <footer><div class="wrap"><span>© 2026 Richard Claye · Clixx platform documentation</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="../../site.js?v=2"></script>
+<script src="../../site.js?v=3"></script>
 </body>
 </html>

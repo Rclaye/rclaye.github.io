@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ECS or Kubernetes? | Richard Claye</title>
 <meta name="description" content="Running the same WordPress/WooCommerce app on Amazon ECS and on a self-built Kubernetes cluster: what changed, what it cost, and when I'd pick each.">
+<link rel="canonical" href="https://rclaye.github.io/writing/ecs-vs-kubernetes.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Richard Claye">
+<meta property="og:title" content="ECS or Kubernetes? | Richard Claye"><meta property="og:description" content="Running the same WordPress/WooCommerce app on Amazon ECS and on a self-built Kubernetes cluster: what changed, what it cost, and when I&#x27;d pick each.">
+<meta property="og:url" content="https://rclaye.github.io/writing/ecs-vs-kubernetes.html"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14140f">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../styles.css?v=13">
+<link rel="stylesheet" href="../styles.css?v=14">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -22,11 +29,9 @@
 </div></header>
 
 <main id="main" class="wrap doc article">
-<a class="crumb" href="../index.html#writing">‹ Writing / ECS or Kubernetes?</a><br><span class="eyebrow">Article · Draft</span>
+<a class="crumb" href="../index.html#writing">‹ Writing / ECS or Kubernetes?</a><br><span class="eyebrow">Article · November 2026 · 5 min read</span>
 <h1>ECS or Kubernetes? <span class="grad">What running the same app on both taught me</span></h1>
 <p class="lead">I moved one WordPress/WooCommerce store from Amazon ECS to a Kubernetes cluster I built myself. Same image, same database, same network. The difference was everything I suddenly had to own.</p>
-
-<aside class="draft"><b>Draft – notes for Richard</b> Facts and numbers on this page come from the two repos. Paragraphs marked <span class="todo">YOUR STORY</span> need a real moment from your builds: what broke, how long it took, what surprised you. Delete this box and the markers before publishing.</aside>
 
 <h2>A fair fight</h2>
 <p>Most ECS-versus-Kubernetes comparisons are written from documentation. This one comes from two pipelines I built for the same application, Clixx, where almost everything except the orchestrator stayed constant:</p>
@@ -58,11 +63,14 @@
 <p>On ECS, AWS runs the scheduler and I describe tasks. On a self-built cluster I own the scheduler too, and each of these became code:</p>
 <ul>
 <li><strong>Bootstrapping a cluster from user data.</strong> The control plane runs <code>kubeadm init</code>, installs the CNI and writes the join command to SSM Parameter Store; workers poll for it before they can join. Every ordering problem shows up as a node that never becomes <code>Ready</code>.</li>
-<li><strong>Registry credentials that expire.</strong> ECS pulls from ECR with the instance role. Kubernetes nodes outside EKS need an image pull secret, and ECR tokens last 12 hours, so a cron job refreshes it every 10.</li>
+<li><strong>Registry credentials that expire.</strong> ECS pulls from ECR with the instance role. Kubernetes nodes outside EKS need an image pull secret, and ECR tokens last 12 hours, so a cron job refreshes it every 6.</li>
 <li><strong>A control plane that is a single point of failure.</strong> One control-plane node is fine for learning and wrong for production. Making it highly available means three nodes and an etcd I'd be responsible for.</li>
 <li><strong>Monitoring I install myself.</strong> On ECS, logs went to CloudWatch with one log configuration block. On Kubernetes, Prometheus and Grafana were a Helm release, a NodePort, a second ALB target group and a DNS record.</li>
 </ul>
-<p><span class="todo">YOUR STORY</span> Describe the hardest of these in practice. Which one cost you the most time, and what did the fix look like?</p>
+<h3>The one that cost me half a day</h3>
+<p>The expiring registry credential is the one that bit me. Pods began failing with <code>ImagePullBackOff</code> roughly 12 hours after a deploy. Running pods were fine, but any pod that rescheduled overnight couldn't pull its image. <code>kubectl describe pod</code> showed an authorization failure from ECR, not a missing image or a network problem.</p>
+<p>The 12-hour gap was the clue: ECR auth tokens expire after 12 hours, and the pull secret I'd created at deploy time had gone stale. It took about half a day to isolate, because the failure only appeared after the cluster sat idle and my first suspects were node networking and the image tag.</p>
+<p>The immediate fix was a cron job that regenerates the pull secret every 6 hours. The better long-term fix is to remove the secret entirely and let the kubelet authenticate through the node's IAM role with the ECR credential provider. On ECS, the task execution role handles this with nothing for me to maintain, and that gap is the clearest example of what Kubernetes made me own.</p>
 
 <h2>What Kubernetes gave back</h2>
 <p>It isn't all overhead. The Kubernetes build expresses things ECS made awkward:</p>
@@ -81,7 +89,7 @@
 <tr><td>Kubernetes (kubeadm)</td><td>1 × t3.medium + 2 × t3.large</td><td>~$152</td></tr>
 <tr><td>Kubernetes on EKS (for comparison)</td><td>2 × t3.large + EKS control-plane fee ($0.10/hour)</td><td>~$194</td></tr>
 </table>
-<p>The bill isn't the main cost. The extra 1,400 lines and the parts nobody else maintains are. <span class="todo">YOUR STORY</span> Add how many hours each build took you end to end, if you tracked it.</p>
+<p>The bill isn't the main cost. The extra 1,400 lines and the parts nobody else maintains are. Time tells the same story: the ECS build took me about 2–3 days end to end, while the Kubernetes build took 1–2 weeks, most of it spent on bootstrapping, credentials and monitoring rather than on the application.</p>
 
 <h2>When I'd choose each</h2>
 <div class="cols2">
@@ -113,6 +121,6 @@
 <p style="margin-top:48px"><a class="btn" href="../index.html#writing">← Back to portfolio</a></p>
 </main>
 <footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
-<script src="../site.js?v=2"></script>
+<script src="../site.js?v=3"></script>
 </body>
 </html>
