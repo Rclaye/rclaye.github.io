@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://rclaye.github.io/">
-    <img src="assets/repo-banner.svg" alt="Richard Claye — Senior Cloud & Platform Engineer" width="100%">
+    <img src="assets/repo-banner.svg" alt="Richard Claye — Senior DevOps Engineer" width="100%">
   </a>
 </p>
 

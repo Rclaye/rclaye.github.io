@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Richard Claye | Senior Cloud &amp; Platform Engineer</title>
-<meta name="description" content="Richard Claye – Senior Cloud &amp; Platform Engineer. Production AWS, Terraform and CloudFormation, EKS and ECS, CI/CD and DevSecOps, observability, Python and Bash automation. Case studies and recorded runs.">
+<title>Richard Claye | Senior DevOps Engineer</title>
+<meta name="description" content="Richard Claye – Senior DevOps Engineer. Production AWS, Terraform and CloudFormation, EKS and ECS, CI/CD and DevSecOps, observability, Python and Bash automation. Case studies and recorded runs.">
 <link rel="canonical" href="https://rclaye.github.io/">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Richard Claye">
-<meta property="og:title" content="Richard Claye | Senior Cloud &amp; Platform Engineer"><meta property="og:description" content="Richard Claye – Senior Cloud &amp; Platform Engineer. Production AWS, Terraform and CloudFormation, EKS and ECS, CI/CD and DevSecOps, observability, Python and Bash automation. Case studies and recorded runs.">
+<meta property="og:title" content="Richard Claye | Senior DevOps Engineer"><meta property="og:description" content="Richard Claye – Senior DevOps Engineer. Production AWS, Terraform and CloudFormation, EKS and ECS, CI/CD and DevSecOps, observability, Python and Bash automation. Case studies and recorded runs.">
 <meta property="og:url" content="https://rclaye.github.io/"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14140f">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
@@ -34,7 +34,7 @@
 <main id="main">
 <section class="hero" id="home"><div class="wrap hero-grid">
   <div>
-    <span class="eyebrow">Senior Cloud &amp; Platform Engineer · AWS · Kubernetes · IaC</span>
+    <span class="eyebrow">Senior DevOps Engineer · AWS · Kubernetes · IaC</span>
     <h1>I build cloud platforms that <span class="grad">ship safely and recover on demand.</span></h1>
     <p class="lead">I design, automate and operate production AWS platforms: Terraform and CloudFormation foundations, EKS and ECS workloads, Jenkins and GitHub Actions pipelines with security gates, and Prometheus and Grafana observability, for fintech and healthcare teams.</p>
     <div class="btns"><a class="btn dark" href="#projects">View projects</a><a class="btn" href="#experience">View experience</a></div>
@@ -57,7 +57,7 @@
   <h2>From public policy to policy as code.</h2>
   <p class="lead">I studied public policy, took an analyst job after graduation, and wandered into the IT room. I never wandered back out.</p>
   <p>As a junior systems administrator I found the puzzle I'd been looking for. Every locked-out user and every tangled permission had an answer, and the answer was always written down: a policy that said who gets access to what, and why. It was the same thinking I'd learned in school, except now the rules actually ran.</p>
-  <p>Today I write those rules as code, and I build them into the road instead of a gate at the end of it. Golden paths give teams a paved way to ship: hardened base images, reusable Terraform modules and pipeline templates that lint, scan, test and cost-check every change before anyone reviews it. The checks run early, the feedback arrives in minutes, and the safe way is also the easiest way. I'm a Senior Cloud &amp; Platform Engineer with 5+ years designing, deploying and operating production AWS platforms for fintech and healthcare teams, where every environment can be rebuilt from Git.</p>
+  <p>Today I write those rules as code, and I build them into the road instead of a gate at the end of it. Golden paths give teams a paved way to ship: hardened base images, reusable Terraform modules and pipeline templates that lint, scan, test and cost-check every change before anyone reviews it. The checks run early, the feedback arrives in minutes, and the safe way is also the easiest way. I'm a Senior DevOps Engineer with 5+ years designing, deploying and operating production AWS platforms for fintech and healthcare teams, where every environment can be rebuilt from Git.</p>
   <p>Day to day that means multi-account AWS foundations in Terraform and CloudFormation, an EKS platform running 40+ microservices with Helm and Argo CD releases, ECS services behind ALB and WAF, and hardened golden AMIs built with Packer and Ansible. I write the automation around it in Python, Bash and SQL, and I've built application platforms on Node.js/Express, Java/Spring Boot, FastAPI and React, so I understand what the teams on my platforms are shipping.</p>
   <p>Security and compliance shift left with everything else: SonarQube and image scanning in the pipeline, policy checks before apply, and approval gates only where the risk is highest, so the review at the end is a formality rather than a fire drill.</p>
   <ul class="stats" aria-label="Impact">
@@ -78,28 +78,28 @@
   <span class="eyebrow">02 · Experience</span><h2>Running production platforms since 2019.</h2>
   <div class="roles">
     <article class="role">
-      <header><h3>Senior DevOps / Cloud Platform Engineer</h3><span class="when">Mar 2022 – Present</span></header>
+      <header><h3>Senior DevOps Engineer</h3><span class="when">Mar 2022 – Present</span></header>
       <p class="org">Stack IT Solutions · Bladensburg, MD (remote)</p>
       <ul>
-        <li>Architected secure, multi-region AWS infrastructure using Terraform and CloudFormation, supporting 20+ production services across dev, staging, and production with 99.99% uptime and zero configuration drift.</li>
-        <li>Designed and operated a production EKS platform for 40+ microservices with Helm-based releases and GitOps-driven rollouts via Argo CD, enabling zero-downtime deployments and maintaining 99.95% availability over 6 months.</li>
-        <li>Built a production ECS architecture with private subnets, CloudFront CDN, ALB + WAF, RDS in an isolated data tier, and least-privilege IAM per service; passed internal security audit with zero critical findings.</li>
-        <li>Engineered a fully automated Golden AMI pipeline (Packer + Terraform) distributing hardened base images across 12 AWS accounts and environments; reduced build and propagation time from 4+ hours to under 25 minutes.</li>
-        <li>Centralized metrics, logs, and alerts across multiple Kubernetes clusters (Prometheus, Grafana, Alertmanager), reducing MTTD from 18 minutes to under 4 minutes through runbook-linked dashboards and standardized alerting.</li>
-        <li>Implemented a CloudWatch + Prometheus + Grafana monitoring stack and EventBridge + Lambda auto-remediation for instance recovery and anomaly response, cutting MTTR from 40 minutes to 12 minutes.</li>
-        <li>Designed a Zero Trust IAM and network security architecture: least-privilege IAM, SCP governance, multi-account session-based access, multi-tier VPC segmentation, PrivateLink, VPC Flow Logs, GuardDuty, and Security Hub.</li>
+        <li>Built multi-account, multi-region AWS foundations in Terraform and CloudFormation with SCP guardrails, supporting 20+ production services at 99.99% uptime with no configuration drift.</li>
+        <li>Ran a production EKS platform for 40+ microservices with Helm releases and Argo CD rollouts, keeping deployments zero-downtime and availability at 99.95% over six months.</li>
+        <li>Designed an ECS platform with private subnets, CloudFront, ALB and WAF, an isolated RDS tier and per-service IAM; it passed internal security audit with zero critical findings.</li>
+        <li>Automated a Golden AMI pipeline in Packer and Terraform that ships hardened images to 12 AWS accounts, cutting build and rollout time from over 4 hours to 25 minutes.</li>
+        <li>Centralized metrics, logs and alerts in Prometheus, Grafana and Alertmanager with runbook links and EventBridge/Lambda auto-remediation, reducing MTTD from 18 to 4 minutes and MTTR from 40 to 12.</li>
+        <li>Lowered monthly AWS spend by $1,200+ (30%) through EC2 and RDS rightsizing, S3 lifecycle tiering and scheduled shutdown of non-production environments, all managed in Terraform.</li>
+        <li>Mentored junior engineers and wrote onboarding, architecture and runbook documentation that cut new-engineer ramp-up time in half.</li>
       </ul>
-      <ul class="tags"><li>Terraform</li><li>CloudFormation</li><li>EKS</li><li>Helm</li><li>Argo CD</li><li>Packer</li><li>Prometheus</li><li>EventBridge</li><li>Lambda</li></ul>
+      <ul class="tags"><li>Terraform</li><li>CloudFormation</li><li>EKS</li><li>Helm</li><li>Argo CD</li><li>Packer</li><li>Prometheus</li><li>EventBridge</li><li>Lambda</li><li>Cost optimization</li></ul>
     </article>
     <article class="role">
       <header><h3>Cloud Engineer</h3><span class="when">Jun 2019 – Feb 2022</span></header>
       <p class="org">Stack IT Solutions · Bladensburg, MD (remote)</p>
       <ul>
-        <li>Built the organization's first Jenkins CI/CD server, moving deployments from manual CLI runs to automated build, test and release pipelines.</li>
-        <li>Developed backend services and data-driven applications in Java with REST APIs and MySQL; delivered 15+ production systems.</li>
-        <li>Migrated workloads to EC2 and RDS, raising uptime from 92% to 99.9% and cutting hosting costs by 35%.</li>
-        <li>Wrote Terraform and AWS CLI automation that took environment setup from hours to minutes, plus database validation and migration tooling.</li>
-        <li>Ran DNS and TLS with Route 53 and ACM; CloudWatch and custom Bash monitoring reduced support tickets by 40%.</li>
+        <li>Stood up the team's first Jenkins CI/CD server, moving deployments from manual CLI steps to automated build, test and artifact release pipelines.</li>
+        <li>Migrated on-premises workloads to EC2 and RDS, raising availability from 92% to 99.9% and lowering recurring hosting costs by 35%.</li>
+        <li>Automated environment provisioning with Terraform and the AWS CLI, cutting new development environments from hours to minutes and keeping them consistent with production.</li>
+        <li>Built backend services and data integrations in Java with REST APIs and MySQL, supporting 15+ production systems.</li>
+        <li>Managed Route 53 DNS, health checks and ACM certificate rotation, and wrote CloudWatch and Bash alerting that reduced Tier 1 tickets by 40%.</li>
       </ul>
       <ul class="tags"><li>Jenkins</li><li>Java</li><li>MySQL</li><li>Terraform</li><li>AWS CLI</li><li>Bash</li><li>CloudWatch</li><li>Route 53</li></ul>
     </article>
@@ -107,10 +107,9 @@
       <header><h3>Junior Systems Administrator</h3><span class="when">Nov 2017 – Mar 2019</span></header>
       <p class="org">We Communities</p>
       <ul>
-        <li>Brought scripting into daily IT operations, replacing manual hardware and OS setup with Bash and Python automation.</li>
-        <li>Deployed, configured and hardened remote Linux servers (RHEL, CentOS, Ubuntu) across field locations to standard configuration baselines.</li>
-        <li>Diagnosed network, DNS and user-permission issues with the systems engineers, cutting incident resolution times.</li>
-        <li>Wrote SOPs and escalation workflows for hardware, network and application issues.</li>
+        <li>Wrote Bash and Python scripts that replaced manual server and workstation setup, bringing scripting into day-to-day IT operations.</li>
+        <li>Deployed and hardened RHEL, CentOS and Ubuntu servers at remote field sites against a standard configuration baseline.</li>
+        <li>Troubleshot network, DNS and permission issues, and wrote the SOPs and escalation paths the team used to close tickets faster.</li>
       </ul>
       <ul class="tags"><li>Linux</li><li>Bash</li><li>Python</li><li>DNS</li><li>Permissions</li></ul>
     </article>
