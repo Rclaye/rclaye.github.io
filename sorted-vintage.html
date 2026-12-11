@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorted Vintage AIOps Platform Case Study | Richard Claye</title>
+<meta name="description" content="Case study: a five-service marketplace on a Kubernetes lab rebuilt only from Git, with a local-model AI incident explainer scored in public against labelled incidents, misses included.">
+<link rel="canonical" href="https://rclaye.github.io/sorted-vintage.html">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Richard Claye">
+<meta property="og:title" content="Sorted Vintage AIOps Platform Case Study | Richard Claye"><meta property="og:description" content="A marketplace on a platform rebuilt only from Git, with an AI incident explainer scored in public, misses included.">
+<meta property="og:url" content="https://rclaye.github.io/sorted-vintage.html"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14140f">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20">
+<style>
+/* Page-only: the evidence timeline, with the lines the AI cited marked. */
+.timeline{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:16px 0}
+.timeline .ev{padding:18px 20px;border-right:1px solid var(--line);background:radial-gradient(var(--line) 1px,transparent 1.2px) 0 0/16px 16px}
+.timeline .ans{padding:18px 20px}
+.timeline h3{font-size:15px;margin:0 0 10px}
+.timeline ol{list-style:none;margin:0;padding:0;font:12.5px/1.9 var(--mono)}
+.timeline li{display:grid;grid-template-columns:5.6em 2.8em 1fr;gap:6px}
+.timeline .t,.timeline .id{color:var(--faint)}
+.timeline .gap{color:var(--faint);font-style:italic}
+.timeline .cited .m{background:color-mix(in srgb,var(--warn) 22%,transparent);border-radius:4px;padding:0 4px;margin:0 -4px}
+.timeline dl{margin:0}.timeline dt{font-weight:700;margin-top:10px}.timeline dt:first-child{margin-top:0}.timeline dd{margin:2px 0 0;color:var(--muted)}
+.timeline .cite{font:11.5px var(--mono);color:var(--faint);white-space:nowrap}
+.timeline .verdict{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.mk{display:inline-block;width:.8em;height:.8em;border-radius:50%;border:1.5px solid currentColor;margin-right:6px;vertical-align:-.05em}
+.mk.r{color:var(--ok);background:var(--ok)}.mk.p{color:var(--text);background:linear-gradient(90deg,var(--text) 50%,transparent 50%)}.mk.w{color:#c2412d}
+table.sc{display:table}table.sc td:first-child,table.sc th:first-child{width:46%}
+@media(max-width:760px){.timeline{grid-template-columns:1fr}.timeline .ev{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html#home"><img class="logo-mark" src="assets/rc-logo.svg" alt="" width="36" height="36"> Richard Claye</a>
+  <nav aria-label="Primary"><ul id="navlist">
+    <li><a href="index.html#projects">← All projects</a></li>
+    <li><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md">Evidence</a></li>
+    <li><a href="https://github.com/Rclaye/sorted-vintage-infra">GitHub</a></li>
+  </ul></nav>
+  <span class="hdr-actions"><a class="cta-sm" href="index.html#contact">Contact</a><button class="icon" id="theme" aria-label="Toggle light/dark theme">◐</button>
+  <button class="icon" id="menu" aria-expanded="false" aria-controls="navlist" aria-label="Open navigation menu">☰</button></span>
+</div></header>
+
+<main id="main" class="wrap doc">
+<a class="crumb" href="index.html#projects">‹ Projects / Sorted Vintage</a><br><span class="eyebrow">Case study · Featured project · Project 1 of 6</span>
+<h1>Sorted Vintage <span class="grad">AIOps Platform</span></h1>
+<p class="lead">A peer-to-peer resale marketplace (five services, Stripe in test mode) on a Kubernetes lab that is built, changed and rebuilt only from Git, on two machines on a desk, for $0 a month. Its first AI feature reads one order's logs and traces and says what went wrong, and it is scored in public against incidents I caused on purpose, misses included.</p>
+<div class="btns"><a class="btn dark" href="https://github.com/Rclaye/sorted-vintage-infra">Repository and README →</a><a class="btn" href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/sprints/sprint-4/evidence.md">The AI scorecard</a><a class="btn" href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md">Verification log</a></div>
+
+<h2>Platform at a glance</h2>
+<table>
+<tr><th>Capability</th><th>Implementation</th></tr>
+<tr><td>Cluster</td><td>Single-node Kind cluster on a 16 GB lab host, rebuilt from Terraform; nothing reachable from the internet (loopback ingress, SSH tunnels)</td></tr>
+<tr><td>Delivery</td><td>Argo CD is the only writer to the cluster; an ApplicationSet makes one app per service and environment; prod changes wait for an approval gate</td></tr>
+<tr><td>Policy</td><td>Kyverno at admission and the same policies in CI: non-root, requests and limits, our registry only, no host paths</td></tr>
+<tr><td>Services</td><td>BFF, Orders, Payments, Notifications (FastAPI) and Listings (Spring Boot), with Keycloak sign-in, RabbitMQ events and an outbox</td></tr>
+<tr><td>Data</td><td>CloudNativePG Postgres per environment with WAL archiving and a restore mode switched by pull request; Garage (S3) for photos and backups</td></tr>
+<tr><td>Payments</td><td>Stripe Connect test sandboxes, one per environment; webhooks arrive through the Stripe CLI (outbound only), with reconciliation for missed events</td></tr>
+<tr><td>Observability</td><td>Prometheus, Grafana, Loki (via Alloy), Tempo and an OpenTelemetry Collector; one purchase is one trace across all five services</td></tr>
+<tr><td>Traffic</td><td>A Locust generator browses and buys in dev all day, on a two-hour curve</td></tr>
+<tr><td>Pipelines</td><td>GitHub Actions builds, scans and pushes images, then opens a gitops PR; Jenkins runs Terraform with plan, approval and apply, then a verify script</td></tr>
+</table>
+
+<h2>Architecture</h2>
+<div class="diagram">
+<svg viewBox="0 0 760 330" role="img" aria-label="The workstation runs Jenkins and the AI explainer with a local model and reaches the lab host over SSH. The lab host runs one Kubernetes node with Argo CD, the dev and prod namespaces and the observability stack. Argo CD pulls from GitHub; the Stripe forwarder connects out to Stripe.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--faint)"/></marker></defs>
+<g text-anchor="middle">
+<rect class="bx" x="330" y="14" width="170" height="46" rx="10" style="stroke:var(--text)"/><text class="t" x="415" y="42">GitHub, 3 repos</text>
+<rect class="bx" x="560" y="14" width="170" height="46" rx="10" style="stroke:var(--warn)"/><text class="t" x="645" y="42">Stripe test mode</text>
+<rect class="bx" x="20" y="110" width="200" height="56" rx="10" style="stroke:var(--text)"/><text class="t" x="120" y="134">Jenkins</text><text class="s" x="120" y="153">plan, approval, apply, verify</text>
+<rect class="bx" x="20" y="200" width="200" height="66" rx="10" style="stroke:var(--accent)"/><text class="t" x="120" y="226">AI incident explainer</text><text class="s" x="120" y="245">local model, reads only</text>
+<rect class="bx" x="300" y="110" width="130" height="56" rx="10" style="stroke:var(--text)"/><text class="t" x="365" y="143">Argo CD</text>
+<rect class="bx" x="450" y="110" width="130" height="56" rx="10" style="stroke:var(--text)"/><text class="t" x="515" y="134">sv-prod</text><text class="s" x="515" y="153">same layout</text>
+<rect class="bx" x="600" y="110" width="140" height="56" rx="10" style="stroke:var(--text)"/><text class="t" x="670" y="134">sv-dev</text><text class="s" x="670" y="153">5 services + traffic</text>
+<rect class="bx" x="300" y="200" width="440" height="66" rx="10" style="stroke:var(--text)"/><text class="t" x="520" y="228">Prometheus, Grafana, Loki, Tempo</text><text class="s" x="520" y="247">metrics, logs and one trace per purchase</text>
+<text class="s" x="120" y="300">Workstation</text><text class="s" x="520" y="300">Lab host: one Kubernetes node</text>
+</g>
+<g class="ar" marker-end="url(#a)"><path d="M220 138 H300"/><path d="M220 233 H300"/><path d="M365 110 V60"/><path d="M670 110 V60"/></g>
+<rect x="282" y="94" width="470" height="218" rx="12" style="fill:none;stroke:var(--line);stroke-dasharray:5 5"/>
+<rect x="8" y="94" width="224" height="218" rx="12" style="fill:none;stroke:var(--line);stroke-dasharray:5 5"/>
+</svg>
+</div>
+<ol class="flow"><li>GitHub<small>three repos, Actions, container registry</small></li><li>Argo CD<small>the only writer to the cluster</small></li><li>sv-dev and sv-prod<small>five services each, with their own data</small></li><li>Prometheus, Loki, Tempo<small>one trace per purchase</small></li><li>AI incident explainer<small>on the workstation, reads only</small></li></ol>
+<p class="caption">Ingress listens on the lab host's loopback; people and the explainer reach it through SSH tunnels, and Stripe's events come in through a connection the lab opens itself. Details in the <a href="https://github.com/Rclaye/sorted-vintage-infra/tree/main/docs/adr">decision records</a>.</p>
+
+<h2>The AI incident explainer</h2>
+<p>Give it an order ID and it says what went wrong with that order and whether it recovered, citing a log line, trace or deploy event for every claim. It runs a 4-billion-parameter model (<code>qwen3.5:4b</code>) in Ollama on the workstation: no hosted API, no tools, read-only access, and secrets removed before the prompt, which is tested with one planted value of each kind. Here is one of the scored incidents, a Stripe forwarder silenced for about 70 seconds:</p>
+<div class="timeline">
+  <div class="ev">
+    <h3>Order bac9fef2, as the explainer saw it</h3>
+    <ol>
+      <li><span class="t">17:08:05</span><span class="id">L9</span><span>orders: checkout started</span></li>
+      <li class="cited"><span class="t">17:08:37</span><span class="id">D1</span><span class="m">argo cd: deployed stripe-forwarder-dev</span></li>
+      <li><span class="t">17:08:39</span><span class="id">S4</span><span>stripe-forwarder: Ready!</span></li>
+      <li class="gap"><span class="t"></span><span class="id"></span><span>no line for this order for 6 min 30 s</span></li>
+      <li class="cited"><span class="t">17:14:36</span><span class="id">L17</span><span class="m">payments: read the payment from Stripe</span></li>
+      <li><span class="t">17:14:38</span><span class="id">L22</span><span>orders: order closed, paid</span></li>
+      <li class="cited"><span class="t">17:14:38</span><span class="id">F3</span><span class="m">fact: applied by reconciliation, no webhook</span></li>
+      <li><span class="t">17:14:39</span><span class="id">L29</span><span>notifications: email sent (2)</span></li>
+    </ol>
+  </div>
+  <div class="ans">
+    <h3>Its answer, in 20.6 s</h3>
+    <dl>
+      <dt>What happened</dt>
+      <dd>The payment event was not delivered by webhook; Payments applied it later through reconciliation, 6 min 33 s after checkout against a 2.4 s median. <span class="cite">[F1] [F3]</span></dd>
+      <dt>Likely cause</dt>
+      <dd>"The deployment of stripe-forwarder at 17:08:37 likely disrupted the webhook forwarding mechanism", so the event waited until reconciliation picked it up. <span class="cite">[D1] [L17]</span></dd>
+      <dt>Recovered</dt>
+      <dd>Yes, paid at 17:14:38, emails a second later.</dd>
+    </dl>
+    <p class="verdict"><strong>Scored right</strong>: it found the missing webhook and the recovery. One flaw: the deploy it blamed was the forwarder being restored, not the cause.</p>
+  </div>
+</div>
+<p class="caption">Marked lines are the evidence the answer cites. L = the order's log lines, D = deploy events, F = facts the explainer computes before asking the model.</p>
+
+<h2>Scored in public</h2>
+<p>Five incidents were caused on purpose in dev. The expected cause of each was written down before it was caused; one answer per design was then marked against it.</p>
+<table class="sc">
+<tr><th>Incident</th><th>First design</th><th>After evidence fixes</th></tr>
+<tr><td>A declined card</td><td><span class="mk p"></span>partly right</td><td><span class="mk p"></span>partly right</td></tr>
+<tr><td>Payments down</td><td><span class="mk p"></span>partly right</td><td><span class="mk p"></span>partly right</td></tr>
+<tr><td>Notifications down</td><td><span class="mk w"></span>wrong</td><td><span class="mk p"></span>partly right</td></tr>
+<tr><td>A silent Stripe forwarder</td><td><span class="mk p"></span>partly right</td><td><span class="mk r"></span>right</td></tr>
+<tr><td>A bad deploy</td><td><span class="mk p"></span>partly right</td><td><span class="mk r"></span>right</td></tr>
+</table>
+<p>The first misses were not the model's reasoning: the evidence collector dropped the very fields that said "declined", "reconciliation" and which app a deploy changed. Fixing that, without touching the labels, took it from 0 right to 2. It also exposed a new failure: a service being restored looks exactly like a real deploy, so the model blamed one. A 9B model did worse than the 4B. Every run, the model comparison and the known limitations are in the <a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/sprints/sprint-4/evidence.md">scorecard</a>; the code is in <a href="https://github.com/Rclaye/sorted-vintage-app/tree/main/tools/explainer"><code>tools/explainer</code></a>.</p>
+
+<h2>Measured</h2>
+<table>
+<tr><th>Check</th><th>Result</th><th>Target</th><th>Source</th></tr>
+<tr><td>Empty machine to a working purchase, from Git</td><td>24 min 2 s, all data restored (two hand steps, both fixed since)</td><td>30 min</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-41-rebuild-from-git-t076t079-t110">Rebuild drill</a></td></tr>
+<tr><td>Restart to healthy, orders and dashboards kept</td><td>74 s</td><td>10 min</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-41-rebuild-from-git-t076t079-t110">Restart</a></td></tr>
+<tr><td>Items sold twice in 1,000 simultaneous checkouts</td><td>0</td><td>0</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-38-verify-and-measure-t075-t058-t113-memory-checkpoint-1">Load test</a></td></tr>
+<tr><td>Checkout p95 under the traffic generator</td><td>0.64 s</td><td>2 s</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-44-follow-one-purchase-t084t087-t114-t123">Verify run</a></td></tr>
+<tr><td>Services in one purchase's single trace</td><td>5 of 5</td><td>all</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-44-follow-one-purchase-t084t087-t114-t123">Trace test</a></td></tr>
+<tr><td>Unredacted secrets in 7 days of logs</td><td>0</td><td>0</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-43-logs-t125">Logs</a></td></tr>
+<tr><td>Pods' memory, 95th percentile over a day</td><td>9.06 GiB of an 11.9 GiB node</td><td>10 GiB</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-42-traffic-t088t091">Memory checkpoint</a></td></tr>
+<tr><td>Checkout availability, last 7 days</td><td>Missed: one bug failed a quarter of checkouts for two hours</td><td>99%</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/slo.md">SLOs</a></td></tr>
+</table>
+
+<h2 id="evidence">From the running lab</h2>
+<p class="caption">Silent clips and screenshots from the lab cluster on 2 December 2026, in Argo CD, Grafana and Tempo. Clips play sped up; click one to pause it. Author names and emails are blurred or pixelated.</p>
+<div class="clips sv-clips">
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/sv-log-to-trace.mp4" poster="assets/evidence/clips/sv-log-to-trace.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="From a log line to its trace: silent screen recording"></video><figcaption><span class="len">18s · 2× · no audio</span><b>From a log line to its trace</b>The 27 log lines for one purchase in Loki; the "email sent" line links to its Tempo trace, which follows the checkout through bff, orders, listings, payments and notifications (55 spans).</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/sv-argocd.mp4" poster="assets/evidence/clips/sv-argocd.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Argo CD, all apps healthy: silent screen recording"></video><figcaption><span class="len">19s · 2.5× · no audio</span><b>Argo CD: 44 of 44 healthy</b>The summary shows every application Synced and Healthy; bff-prod has auto-sync on, matches main, and runs two healthy pods. Author emails pixelated.</figcaption></figure>
+<figure class="fig clip"><video class="clip-video" src="assets/evidence/clips/sv-dashboard.mp4" poster="assets/evidence/clips/sv-dashboard.jpg" muted loop playsinline preload="none" disablepictureinpicture aria-label="Checkout dashboard with deploy markers: silent screen recording"></video><figcaption><span class="len">16s · 2× · no audio</span><b>Checkout dashboard, live</b>Dev over the last 6 hours: checkout rate, 0% server errors and p95 488 ms, then a deploy marker ("Deployed payments-dev 11337ca7f946") and the per-step panels for each purchase.</figcaption></figure>
+</div>
+<div class="shots sv-shots">
+<figure class="fig"><img src="assets/evidence/sv/argocd-summary.png" width="800" height="360" alt="Argo CD applications summary: 44 applications, 44 Synced, 44 Healthy, 1 cluster, 11 namespaces" loading="lazy"><figcaption>Argo CD: all 44 applications Synced and Healthy, one cluster, 11 namespaces</figcaption></figure>
+<figure class="fig"><img src="assets/evidence/sv/argocd-bff-prod-tree.png" width="756" height="380" alt="Argo CD resource tree for bff-prod: service, network policy, deployment, service monitor and ingress, one ReplicaSet with two pods, all healthy and synced to main with auto sync on" loading="lazy"><figcaption>bff-prod in Argo CD: auto-sync on, synced to main, two healthy pods</figcaption></figure>
+<figure class="fig wide"><img src="assets/evidence/sv/grafana-checkout-path.png" width="800" height="405" alt="Grafana Checkout path dashboard for sv-dev over 24 hours: 0.667 checkouts per minute, 0% server errors, checkout p95 488 ms, 72.6 emails in the last hour, with orange deploy markers on the checkout and latency charts" loading="lazy"><figcaption>Checkout path dashboard (dev, last 24 h): p95 488 ms, 0% server errors; the dotted orange lines are Argo CD deploy markers</figcaption></figure>
+<figure class="fig wide"><img src="assets/evidence/sv/tempo-checkout-trace.png" width="665" height="402" alt="Tempo trace waterfall for POST /checkout: bff calls orders, which calls listings to reserve the item with SQL spans, then payments to create a payment intent" loading="lazy"><figcaption>One purchase in Tempo: 55 spans across 5 services, from the BFF through orders, listings (with its SQL) and payments</figcaption></figure>
+</div>
+
+<h2>How a change ships</h2>
+<ol class="seq">
+<li>A pull request to the app repo; GitHub Actions tests it, runs SonarQube Cloud and Trivy, and pushes the image</li>
+<li>A GitHub App opens a gitops pull request with the new dev tag; policy checks run and it merges itself</li>
+<li>Argo CD syncs dev; a deploy marker lands on the Grafana dashboard and in Loki</li>
+<li>Promotion to prod is another pull request that waits for my approval</li>
+<li>Infrastructure changes go through Jenkins: plan, approval, apply, then <code>verify_sprint4.sh</code> checks the whole platform</li>
+</ol>
+
+<h2>Decisions</h2>
+<table>
+<tr><th>Decision</th><th>Why</th></tr>
+<tr><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/adr/0001-local-kind-instead-of-eks.md">Local Kind, not EKS</a></td><td>$0 a month, long sessions, cheap rebuilds</td></tr>
+<tr><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/adr/0002-git-is-the-only-path-to-the-cluster.md">Git is the only path to the cluster</a></td><td>One audit trail, drift reversed automatically, no pipeline holds cluster credentials</td></tr>
+<tr><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/adr/0003-stripe-connect-through-the-cli-forwarder.md">Stripe through the CLI forwarder</a></td><td>No public endpoint; missed events become delays, not losses</td></tr>
+<tr><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/adr/0004-namespaces-not-clusters.md">Environments are namespaces</a></td><td>The platform layer (about 6.8 GiB) runs once on a 16 GB host</td></tr>
+<tr><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/adr/0005-cloudnativepg-with-barman-cloud-over-crossplane.md">CloudNativePG, not Crossplane</a></td><td>Declarative Postgres with backups outside the cluster, proven by the rebuild drill</td></tr>
+</table>
+
+<h2>What went wrong, and what changed</h2>
+<ul>
+<li><strong>A clock jump expired service tokens early</strong>: a quarter of dev checkouts failed for two hours until tokens were timed by the wall clock, with one retry on a 401.</li>
+<li><strong>Listings ran out of memory under a burst</strong> of 1,000 checkouts, and 546 got errors. The verify script caught it; capping the web server's threads brought it back to 0 errors.</li>
+<li><strong>A slow Stripe call failed checkouts and left payments open</strong>: timeouts now grow down the call chain, and reconciliation cancels abandoned payments.</li>
+<li><strong>The lab host slept after a minute idle</strong> and paused the cluster hundreds of times a night, leaving gaps in the metrics, until its power settings changed.</li>
+<li><strong>The AI's first misses were the evidence, not the model</strong>, which is the lesson Projects 3 and 4 build on.</li>
+</ul>
+
+<h2>What comes next</h2>
+<p>Five more projects build on this one, each scored the same way: labels first, misses published. They correlate changes with incidents, detect anomalies from the traffic history, grow the explainer into an investigator, add a remediation agent whose fixes go through the same policies and pull requests as people's, and give developers a self-service portal.</p>
+
+<!-- DRAFT for Richard to rewrite in his own words before publishing. -->
+<h2>How this was built</h2>
+<p>I designed and built Sorted Vintage with an AI pair programmer (Claude Code) working beside me. The goals, the architecture, every trade-off in the decision records and every approval are mine: each change went through a pull request I reviewed and merged, and infrastructure applies and production promotions wait for me. The assistant drafted code, tests, manifests and documents, ran checks against the lab and investigated failures, under the same rules as any contributor.</p>
+
+<p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 Richard Claye</span><a href="#main">Back to top ↑</a></div></footer>
+<script src="site.js?v=3"></script>
+</body>
+</html>

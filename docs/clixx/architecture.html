@@ -6,7 +6,7 @@
 <title>Architecture | Clixx Platform Docs</title>
 <meta name="description" content="Clixx platform architecture: six-tier multi-AZ VPC, three compute generations, RDS, EFS, edge and security controls.">
 <link rel="canonical" href="https://rclaye.github.io/docs/clixx/architecture.html">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Richard Claye">
 <meta property="og:title" content="Architecture | Clixx Platform Docs"><meta property="og:description" content="Clixx platform architecture: six-tier multi-AZ VPC, three compute generations, RDS, EFS, edge and security controls.">
 <meta property="og:url" content="https://rclaye.github.io/docs/clixx/architecture.html"><meta property="og:image" content="https://rclaye.github.io/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -14,12 +14,12 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../styles.css?v=14">
+<link rel="stylesheet" href="../../styles.css?v=15">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="top"><div class="wrap">
-  <a class="logo" href="index.html"><b>RC</b> Clixx docs</a>
+  <a class="logo" href="index.html"><img class="logo-mark" src="../../assets/rc-logo.svg" alt="" width="36" height="36"> Clixx docs</a>
   <nav aria-label="Primary"><ul id="navlist">
     <li><a href="../../clixx.html">Case study</a></li>
     <li><a href="../../index.html#projects">Portfolio</a></li>
@@ -48,13 +48,13 @@
 <ol class="flow"><li>Users<small>HTTPS</small></li><li>Route 53 + ACM</li><li>Load balancer<small>public subnets</small></li><li>App tier<small>EC2 · ECS · Kubernetes</small></li><li>RDS MySQL<small>private DB subnets</small></li></ol>
 
 <h2>Network</h2>
-<p>A single Terraform VPC with six subnet tiers in each of two availability zones (12 subnets). CIDRs and zones come from variables.</p>
+<p>A single Terraform VPC with four subnet tiers in each of two availability zones (8 subnets). CIDRs and zones come from variables.</p>
 <table>
 <tr><th>Tier</th><th>Holds</th><th>Route out</th></tr>
 <tr><td>Public</td><td>Load balancers, bastion, NAT gateways</td><td>Internet gateway</td></tr>
 <tr><td>Private app</td><td>EC2 instances, ECS container instances, Kubernetes nodes</td><td>NAT gateway in the same AZ</td></tr>
 <tr><td>Private DB</td><td>RDS MySQL</td><td>NAT gateway in the same AZ</td></tr>
-<tr><td>Private Oracle, Java app, Java DB</td><td>Reserved tiers for other workloads</td><td>NAT gateway in the same AZ</td></tr>
+<tr><td>Private Oracle</td><td>Oracle database on EC2</td><td>NAT gateway in the same AZ</td></tr>
 </table>
 <p>Each AZ has its own NAT gateway, Elastic IP and private route table, so losing one AZ doesn't cut outbound traffic in the other. See <a href="decisions.html#adr-005">ADR-005</a>.</p>
 

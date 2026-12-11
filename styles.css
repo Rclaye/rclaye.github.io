@@ -12,6 +12,7 @@ header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--b
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
 .logo{display:flex;gap:10px;align-items:center;font:800 17px var(--display);letter-spacing:-.01em}
 .logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--ink);color:var(--ink-on);font:700 13px var(--mono)}
+.logo .logo-mark{width:36px;height:36px;border-radius:9px;display:block;flex-shrink:0}
 nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;align-items:center}
 nav a{display:block;color:var(--muted);font-size:14px;padding:7px 14px;border-radius:50px;transition:.15s}
 nav a:hover{color:var(--text);background:var(--bg2)}
@@ -48,8 +49,8 @@ h3{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.015em}
 .corner.bl{bottom:0;left:0;border-right:0;border-top:0}.corner.br{bottom:0;right:0;border-left:0;border-top:0}
 .blueprint small{position:absolute;font:500 10px var(--mono);color:var(--faint);letter-spacing:.08em}
 .blueprint .l1{top:6px;left:28px}.blueprint .l2{bottom:6px;right:28px}
-.avatar{width:100%;height:100%;border-radius:22px;background:var(--ink);color:var(--ink-on);display:grid;place-items:center;font:900 80px var(--display);letter-spacing:-.04em;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar{position:relative;width:100%;height:100%;border-radius:22px;background:var(--ink);color:var(--ink-on);display:grid;place-items:center;font:900 80px var(--display);letter-spacing:-.04em;overflow:hidden}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%;transform:scale(1.12)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
 .tags li,.pill{font:500 11.5px var(--mono);padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--muted)}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:44px 0 0;padding:0;list-style:none}
@@ -214,3 +215,30 @@ a.inline,.doc p a:not(.btn),.doc li a:not(.btn),.doc td a{border-bottom:1.5px so
 .links .private{color:var(--faint);font:500 12.5px var(--mono);align-self:center}
 .caption.origin{max-width:640px;margin:0 0 18px}
 .notfound{min-height:60vh;display:grid;align-content:center;padding:80px 20px}
+/* AWS-style architecture diagram (always on a white canvas, like AWS reference architectures) */
+.aws-arch{margin:18px 0 8px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.aws-arch-scroll{overflow-x:auto}
+.aws-arch img{display:block;width:100%;height:auto}
+.aws-arch figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid #e4e2dc;background:#f8f8f6;color:#5f5d55;font:500 12px var(--mono)}
+.aws-arch figcaption code{background:#ecebe6;color:#14140f}
+.aws-arch figcaption a{color:#2f5bff;border-bottom:1px solid currentColor}
+@media(max-width:760px){.aws-arch img{width:980px;max-width:none}}
+.arch-legend{counter-reset:s;list-style:none;padding:0;margin:18px 0 0}
+.arch-legend li{counter-increment:s;position:relative;padding:0 0 12px 40px;color:var(--muted)}
+.arch-legend li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--ink-on);font:700 12px/24px var(--sans);text-align:center}
+.arch-legend li:nth-child(5)::before{background:#7AA116;color:#fff}
+.arch-legend li:nth-child(6)::before{background:#D45B07;color:#fff}
+.arch-legend b{color:var(--text)}
+
+/* grouped project */
+.sub-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.sub-card{display:block;flex:1 1 calc(33.333% - 12px);min-width:200px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;transition:.2s}
+.sub-card:hover{border-color:var(--text)}
+.sub-card h4{margin:6px 0 4px;font-size:15px}
+.sub-card p{font-size:13.5px;margin:0}
+.sub-card h4::after{content:" →";color:var(--faint)}
+.sv-shots{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.sv-shots .wide{grid-column:1/-1}
+.sv-shots img{background:#181b1f}
+.sv-clips{margin-bottom:16px}
+.sv-clips .fig.clip video{aspect-ratio:1280/778}
