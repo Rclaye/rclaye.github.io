@@ -195,6 +195,7 @@ table.sc{display:table}table.sc td:first-child,table.sc th:first-child{width:46%
 <h2>How this was built</h2>
 <p>I planned it before I built it. A written spec set the goals and the numbers that define "working": checkout p95 under 2 seconds, zero double-sales across 1,000 concurrent attempts, and a full rebuild from an empty host in under 30 minutes. The architecture fixed the constraints (one 16 GB machine, $0 a month, no inbound internet) and the stack. Every open question went into a numbered research note before any code was written, and the service contracts were defined before the services.</p>
 <p>The work ran in five sprints, each ending with a script that re-checks everything built so far. Choices with real trade-offs became <a href="https://github.com/Rclaye/sorted-vintage-infra/tree/main/docs/adr">Architecture Decision Records (ADRs)</a>. Every check, how it was run and what happened, lives in a public <a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md">verification log</a>, failures included.</p>
+<p>I used AI coding assistants to accelerate implementation, test scaffolding, and runbook drafts, while keeping every design decision, scope trade-off, review, and deployment approval mine. Nothing shipped on trust: every change had to pass CI, the sprint verification scripts, and live checks against the running cluster.</p>
 
 <p style="margin-top:48px"><a class="btn" href="index.html#projects">← Back to portfolio</a></p>
 </main>
