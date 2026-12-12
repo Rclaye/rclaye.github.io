@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<title id="t">Sorted Vintage: one purchase, end to end</title>
+<desc id="d">A buyer clicks Buy. The BFF asks Orders to create the order; Orders holds the item in Listings for 10 minutes and asks Payments for a PaymentIntent, which Payments creates at Stripe with the order ID as the idempotency key. The buyer pays on Stripe's Payment Element, so card details never reach the lab. Stripe's payment succeeded event reaches Payments through stripe listen inside the cluster; Payments stores it once and tells Orders, which marks the order paid, marks the item sold, and publishes order paid to RabbitMQ through an outbox. Notifications emails the buyer and the seller. The whole purchase is one trace of 52 spans across five services.</desc>
+<style>
+  .bg{fill:#f4f5f2}.hd{fill:#fff;stroke:#9aa49e}.svc{fill:#e3f0e7;stroke:#5f9c76}.ext{fill:#e6f0f5;stroke:#2d6f8f}
+  .life{stroke:#b8c0ba;stroke-width:1.2;stroke-dasharray:3 5}
+  .h{fill:#1d2421;font-size:17px;font-weight:600}.b{fill:#1d2421;font-size:13.5px;font-weight:600}.s{fill:#5d6762;font-size:12px}
+  .m{fill:#1d2421;font-size:12.5px}.ms{fill:#5d6762;font-size:11px}.n{fill:#2d6f8f;font-size:11px;font-weight:600}
+  .ar{stroke:#1d2421;stroke-width:1.4;fill:none}.re{stroke:#5d6762;stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+  .ev{stroke:#2d6f8f;stroke-width:1.5;fill:none}.ah{fill:#1d2421}.ah2{fill:#5d6762}.ah3{fill:#2d6f8f}
+  .band{fill:#eceee9}.bl{fill:#5d6762;font-size:11px;font-weight:600;letter-spacing:.06em}
+  .box{fill:#fff;stroke:#9aa49e}.big{fill:#2d6f8f;font-size:20px;font-weight:600}
+  @media (prefers-color-scheme:dark){
+    .bg{fill:#141917}.hd,.box{fill:#1c2320;stroke:#4b5650}.svc{fill:#183a26;stroke:#2f6b45}.ext{fill:#16303b;stroke:#7fbcd8}
+    .life{stroke:#3a4540}.h,.b,.m{fill:#e4e9e6}.s,.ms,.bl{fill:#9aa49e}.n,.big{fill:#7fbcd8}
+    .ar{stroke:#e4e9e6}.ah{fill:#e4e9e6}.re{stroke:#9aa49e}.ah2{fill:#9aa49e}.ev{stroke:#7fbcd8}.ah3{fill:#7fbcd8}.band{fill:#1a201d}}
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 10 5 0 10z"/></marker>
+  <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah2" d="M0 0 10 5 0 10z"/></marker>
+  <marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah3" d="M0 0 10 5 0 10z"/></marker>
+</defs>
+<rect class="bg" width="1200" height="900" rx="14"/>
+<text class="h" x="40" y="44">One purchase, end to end</text>
+<text class="s" x="40" y="66">What happens between Buy and the two emails. One trace in Tempo shows all of it: 52 spans across five services.</text>
+
+<!-- phase bands -->
+<rect class="band" x="24" y="164" width="1152" height="148" rx="6"/><text class="bl" x="36" y="182">HOLD</text>
+<rect class="band" x="24" y="318" width="1152" height="104" rx="6"/><text class="bl" x="36" y="336">PAY</text>
+<rect class="band" x="24" y="428" width="1152" height="148" rx="6"/><text class="bl" x="36" y="446">SETTLE</text>
+<rect class="band" x="24" y="582" width="1152" height="104" rx="6"/><text class="bl" x="36" y="600">TELL</text>
+
+<!-- lifelines -->
+<g>
+<line class="life" x1="110" x2="110" y1="138" y2="700"/><line class="life" x1="250" x2="250" y1="138" y2="700"/>
+<line class="life" x1="390" x2="390" y1="138" y2="700"/><line class="life" x1="530" x2="530" y1="138" y2="700"/>
+<line class="life" x1="670" x2="670" y1="138" y2="700"/><line class="life" x1="810" x2="810" y1="138" y2="700"/>
+<line class="life" x1="950" x2="950" y1="138" y2="700"/><line class="life" x1="1090" x2="1090" y1="138" y2="700"/>
+<rect class="hd" x="50" y="96" width="120" height="42" rx="8"/><text class="b" x="110" y="122" text-anchor="middle">Buyer</text>
+<rect class="svc" x="190" y="96" width="120" height="42" rx="8"/><text class="b" x="250" y="122" text-anchor="middle">BFF</text>
+<rect class="svc" x="330" y="96" width="120" height="42" rx="8"/><text class="b" x="390" y="122" text-anchor="middle">Orders</text>
+<rect class="svc" x="470" y="96" width="120" height="42" rx="8"/><text class="b" x="530" y="122" text-anchor="middle">Listings</text>
+<rect class="svc" x="610" y="96" width="120" height="42" rx="8"/><text class="b" x="670" y="122" text-anchor="middle">Payments</text>
+<rect class="ext" x="750" y="96" width="120" height="42" rx="8"/><text class="b" x="810" y="122" text-anchor="middle">Stripe</text>
+<rect class="hd" x="890" y="96" width="120" height="42" rx="8"/><text class="b" x="950" y="122" text-anchor="middle">RabbitMQ</text>
+<rect class="svc" x="1030" y="96" width="120" height="42" rx="8"/><text class="b" x="1090" y="122" text-anchor="middle">Notifications</text>
+</g>
+
+<!-- HOLD -->
+<text class="n" x="118" y="198">1</text><text class="m" x="130" y="198">Buy</text>
+<path class="ar" d="M110 206H246" marker-end="url(#a)"/>
+<text class="n" x="258" y="226">2</text><text class="m" x="270" y="226">create order</text><text class="ms" x="258" y="240">with the buyer's token</text>
+<path class="ar" d="M250 248H386" marker-end="url(#a)"/>
+<text class="n" x="398" y="262">3</text><text class="m" x="410" y="262">reserve</text><text class="ms" x="398" y="276">10-min hold, one wins</text>
+<path class="ar" d="M390 284H526" marker-end="url(#a)"/>
+<text class="n" x="398" y="300">4</text><text class="m" x="410" y="300">PaymentIntent, idempotency key = order ID</text>
+<path class="ar" d="M390 306H666" marker-end="url(#a)"/>
+<path class="ar" d="M670 306H806" marker-end="url(#a)"/><text class="ms" x="690" y="300">destination charge</text>
+
+<!-- PAY -->
+<text class="n" x="118" y="352">5</text><text class="m" x="130" y="352">pay page with Stripe's Payment Element</text>
+<path class="re" d="M386 360H114" marker-end="url(#r)"/>
+<text class="n" x="118" y="392">6</text><text class="m" x="130" y="392">card details go straight to Stripe; they never touch the lab</text>
+<path class="ev" d="M110 400H806" marker-end="url(#e)"/>
+<text class="ms" x="130" y="414">the order page refreshes itself until the order is paid</text>
+
+<!-- SETTLE -->
+<text class="n" x="680" y="462">7</text><text class="m" x="692" y="462">payment succeeded</text><text class="ms" x="680" y="476">signed, via stripe listen</text>
+<path class="ev" d="M810 484H674" marker-end="url(#e)"/>
+<text class="ms" x="680" y="502">stored once, answered 200;</text><text class="ms" x="680" y="516">ledger: seller 90%, fee 10%</text>
+<text class="n" x="398" y="530">8</text><text class="m" x="410" y="530">paid</text>
+<path class="ar" d="M670 538H394" marker-end="url(#a)"/>
+<text class="n" x="398" y="560">9</text><text class="m" x="410" y="560">sold</text>
+<path class="ar" d="M390 568H526" marker-end="url(#a)"/>
+
+<!-- TELL -->
+<text class="n" x="398" y="614">10</text><text class="m" x="416" y="614">order.paid, through an outbox</text>
+<path class="ar" d="M390 622H946" marker-end="url(#a)"/>
+<text class="n" x="958" y="650">11</text><text class="m" x="976" y="650">deliver</text>
+<path class="ar" d="M950 658H1086" marker-end="url(#a)"/>
+<text class="ms" x="1090" y="678" text-anchor="middle">emails buyer and seller</text>
+
+<!-- facts -->
+<rect class="box" x="40" y="726" width="360" height="140" rx="10"/>
+<text class="big" x="58" y="762">2.2 to 3.3 s</text>
+<text class="s" x="58" y="786">from confirming the card to the order</text>
+<text class="s" x="58" y="803">showing paid. The ledger balanced and both</text>
+<text class="s" x="58" y="820">emails arrived (scripted purchase, T075).</text>
+<rect class="box" x="420" y="726" width="360" height="140" rx="10"/>
+<text class="big" x="438" y="762">100 of 100 sold once</text>
+<text class="s" x="438" y="786">1,000 simultaneous checkouts on 100 items:</text>
+<text class="s" x="438" y="803">exactly one hold each, 900 refused, no item</text>
+<text class="s" x="438" y="820">sold twice. Run twice.</text>
+<rect class="box" x="800" y="726" width="360" height="140" rx="10"/>
+<text class="big" x="818" y="762">Nothing lost</text>
+<text class="s" x="818" y="786">A declined card puts the item back on sale.</text>
+<text class="s" x="818" y="803">Payments re-reads Stripe every 5 minutes, so</text>
+<text class="s" x="818" y="820">an event missed while the lab is off still lands.</text>
+<text class="s" x="818" y="837">Expired holds are freed every 30 seconds.</text>
+</svg>

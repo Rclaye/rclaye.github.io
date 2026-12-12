@@ -14,7 +14,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="styles.css?v=21">
 <style>
 /* Page-only: the evidence timeline, with the lines the AI cited marked. */
 .timeline{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:16px 0}
@@ -59,13 +59,13 @@ table.sc{display:table}table.sc td:first-child,table.sc th:first-child{width:46%
 <tr><th>Capability</th><th>Implementation</th></tr>
 <tr><td>Cluster</td><td>Single-node Kind cluster on a 16 GB lab host, rebuilt from Terraform; nothing reachable from the internet (loopback ingress, SSH tunnels)</td></tr>
 <tr><td>Delivery</td><td>Argo CD is the only writer to the cluster; an ApplicationSet makes one app per service and environment; prod changes wait for an approval gate</td></tr>
-<tr><td>Policy</td><td>Kyverno at admission and the same policies in CI: non-root, requests and limits, our registry only, no host paths</td></tr>
+<tr><td>Policy</td><td>Kyverno at admission and the same policies in CI: non-root, requests and limits, our registry only, no host paths; image signatures checked in Audit mode</td></tr>
 <tr><td>Services</td><td>BFF, Orders, Payments, Notifications (FastAPI) and Listings (Spring Boot), with Keycloak sign-in, RabbitMQ events and an outbox</td></tr>
 <tr><td>Data</td><td>CloudNativePG Postgres per environment with WAL archiving and a restore mode switched by pull request; Garage (S3) for photos and backups</td></tr>
 <tr><td>Payments</td><td>Stripe Connect test sandboxes, one per environment; webhooks arrive through the Stripe CLI (outbound only), with reconciliation for missed events</td></tr>
 <tr><td>Observability</td><td>Prometheus, Grafana, Loki (via Alloy), Tempo and an OpenTelemetry Collector; one purchase is one trace across all five services</td></tr>
 <tr><td>Traffic</td><td>A Locust generator browses and buys in dev all day, on a two-hour curve</td></tr>
-<tr><td>Pipelines</td><td>GitHub Actions builds, scans and pushes images, then opens a gitops PR; Jenkins runs Terraform with plan, approval and apply, then a verify script</td></tr>
+<tr><td>Pipelines</td><td>GitHub Actions builds, scans, signs (cosign keyless, SPDX SBOM) and pushes images, then opens a gitops PR; Jenkins runs Terraform with plan, approval and apply, then a verify script</td></tr>
 </table>
 
 <h2>Architecture</h2>
@@ -90,6 +90,9 @@ table.sc{display:table}table.sc td:first-child,table.sc th:first-child{width:46%
 </div>
 <ol class="flow"><li>GitHub<small>three repos, Actions, container registry</small></li><li>Argo CD<small>the only writer to the cluster</small></li><li>sv-dev and sv-prod<small>five services each, with their own data</small></li><li>Prometheus, Loki, Tempo<small>one trace per purchase</small></li><li>AI incident explainer<small>on the workstation, reads only</small></li></ol>
 <p class="caption">Ingress listens on the lab host's loopback; people and the explainer reach it through SSH tunnels, and Stripe's events come in through a connection the lab opens itself. Details in the <a href="https://github.com/Rclaye/sorted-vintage-infra/tree/main/docs/adr">decision records</a>.</p>
+<h3>The whole system</h3>
+<figure class="sv-fig"><div class="scroll"><a href="assets/diagrams/sv/system.svg" target="_blank" rel="noopener"><img src="assets/diagrams/sv/system.svg" width="1200" height="860" alt="Sorted Vintage system diagram. Outside the lab: a workstation running the Jenkins controller, GitHub with the app, gitops and infra repos (Actions test, scan, build, sign with an SBOM; GHCR is the only registry), and Stripe in test mode. Inside one 16 GB arm64 lab host: a kind cluster with a shared platform (Traefik, Argo CD, Keycloak, Kyverno, Postgres and RabbitMQ operators, Prometheus, Loki, Tempo, Grafana) and two environments. In sv-dev a traffic generator drives the BFF, which calls Listings and Orders; Orders reserves in Listings, pays through Payments and publishes events to RabbitMQ for Notifications; a Stripe forwarder pulls events in with no inbound port. sv-prod runs the BFF with 2 replicas, Listings and Payments, with Orders and Notifications at 0 replicas until promoted, the same signed images as dev, rolled back by git revert in 2 min 18 s." loading="lazy"></a></div>
+<figcaption><span>Every service, environment and connection; no inbound port anywhere.</span><a href="assets/diagrams/sv/system.svg" target="_blank" rel="noopener">Open full size ↗</a></figcaption></figure>
 
 <h2>The AI incident explainer</h2>
 <p>Give it an order ID and it says what went wrong with that order and whether it recovered, citing a log line, trace or deploy event for every claim. It runs a 4-billion-parameter model (<code>qwen3.5:4b</code>) in Ollama on the workstation: no hosted API, no tools, read-only access, and secrets removed before the prompt, which is tested with one planted value of each kind. Here is one of the scored incidents, a Stripe forwarder silenced for about 70 seconds:</p>
@@ -135,6 +138,8 @@ table.sc{display:table}table.sc td:first-child,table.sc th:first-child{width:46%
 <p>The first misses were not the model's reasoning: the evidence collector dropped the very fields that said "declined", "reconciliation" and which app a deploy changed. Fixing that, without touching the labels, took it from 0 right to 2. It also exposed a new failure: a service being restored looks exactly like a real deploy, so the model blamed one. A 9B model did worse than the 4B. Every run, the model comparison and the known limitations are in the <a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/sprints/sprint-4/evidence.md">scorecard</a>; the code is in <a href="https://github.com/Rclaye/sorted-vintage-app/tree/main/tools/explainer"><code>tools/explainer</code></a>.</p>
 
 <h2>Measured</h2>
+<figure class="sv-fig"><div class="scroll"><a href="assets/diagrams/sv/one-purchase.svg" target="_blank" rel="noopener"><img src="assets/diagrams/sv/one-purchase.svg" width="1200" height="900" alt="Sequence diagram of one purchase across Buyer, BFF, Orders, Listings, Payments, Stripe, RabbitMQ and Notifications in four phases. Hold: Buy, create order, reserve the item for 10 minutes, create a PaymentIntent with the order ID as idempotency key. Pay: the buyer pays on Stripe's Payment Element, so card details never touch the lab. Settle: payment succeeded arrives through stripe listen, is stored once, Orders marks the order paid and the item sold. Tell: order.paid goes through an outbox to RabbitMQ and Notifications emails buyer and seller. Results: 2.2 to 3.3 s to paid; 100 of 100 items sold once under 1,000 simultaneous checkouts; nothing lost." loading="lazy"></a></div>
+<figcaption><span>One purchase: 11 steps, one trace of 52 spans across five services.</span><a href="assets/diagrams/sv/one-purchase.svg" target="_blank" rel="noopener">Open full size ↗</a></figcaption></figure>
 <table>
 <tr><th>Check</th><th>Result</th><th>Target</th><th>Source</th></tr>
 <tr><td>Empty machine to a working purchase, from Git</td><td>24 min 2 s, all data restored (two hand steps, both fixed since)</td><td>30 min</td><td><a href="https://github.com/Rclaye/sorted-vintage-infra/blob/main/docs/verification-log.md#ticket-41-rebuild-from-git-t076t079-t110">Rebuild drill</a></td></tr>
@@ -162,11 +167,13 @@ table.sc{display:table}table.sc td:first-child,table.sc th:first-child{width:46%
 </div>
 
 <h2>How a change ships</h2>
+<figure class="sv-fig"><div class="scroll"><a href="assets/diagrams/sv/change-to-production.svg" target="_blank" rel="noopener"><img src="assets/diagrams/sv/change-to-production.svg" width="1200" height="720" alt="How a change reaches production, in three lanes. App change to dev, automatic: pull request checks, build and Trivy scan, push to GHCR and sign with cosign plus an SBOM, a bot pull request to the gitops repo, checks and merge, Argo CD syncs sv-dev, Kyverno admits with policies enforced and signatures audited. Dev to prod: a promote pull request, the owner approves, Argo CD syncs prod with the same signed image; rollback is a git revert through the same gate, 2 min 18 s. Infrastructure through Jenkins: merge, check and plan, approve the plan, apply, verify the lab." loading="lazy"></a></div>
+<figcaption><span>Three paths into the cluster, all through Git.</span><a href="assets/diagrams/sv/change-to-production.svg" target="_blank" rel="noopener">Open full size ↗</a></figcaption></figure>
 <ol class="seq">
-<li>A pull request to the app repo; GitHub Actions tests it, runs SonarQube Cloud and Trivy, and pushes the image</li>
+<li>A pull request to the app repo; GitHub Actions tests it, runs SonarQube Cloud and Trivy, and pushes the image. Every image built on main is signed (cosign keyless) and carries an SPDX SBOM</li>
 <li>A GitHub App opens a gitops pull request with the new dev tag; policy checks run and it merges itself</li>
-<li>Argo CD syncs dev; a deploy marker lands on the Grafana dashboard and in Loki</li>
-<li>Promotion to prod is another pull request that waits for my approval</li>
+<li>Argo CD syncs dev and Kyverno admits it: policies are enforced, and image signatures are checked in Audit mode for now (Deny waits until prod's BFF runs a signed build). A deploy marker lands on the Grafana dashboard and in Loki</li>
+<li>Promotion to prod is another pull request that waits for my approval; a rollback is a <code>git revert</code> through the same gate, 2 min 18 s from merge to every prod pod on the previous image</li>
 <li>Infrastructure changes go through Jenkins: plan, approval, apply, then <code>verify_sprint4.sh</code> checks the whole platform</li>
 </ol>
 
@@ -185,6 +192,7 @@ table.sc{display:table}table.sc td:first-child,table.sc th:first-child{width:46%
 <li><strong>A clock jump expired service tokens early</strong>: a quarter of dev checkouts failed for two hours until tokens were timed by the wall clock, with one retry on a 401.</li>
 <li><strong>Listings ran out of memory under a burst</strong> of 1,000 checkouts, and 546 got errors. The verify script caught it; capping the web server's threads brought it back to 0 errors.</li>
 <li><strong>A slow Stripe call failed checkouts and left payments open</strong>: timeouts now grow down the call chain, and reconciliation cancels abandoned payments.</li>
+<li><strong>Restarts dropped requests</strong>: the BFF now waits 5 s before shutting down, in dev and prod. In dev, failed requests per restart fell to 0; prod's change has not yet been measured under load.</li>
 <li><strong>The lab host slept after a minute idle</strong> and paused the cluster hundreds of times a night, leaving gaps in the metrics, until its power settings changed.</li>
 <li><strong>The AI's first misses were the evidence, not the model</strong>, which is the lesson Projects 3 and 4 build on.</li>
 </ul>

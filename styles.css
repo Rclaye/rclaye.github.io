@@ -242,3 +242,8 @@ a.inline,.doc p a:not(.btn),.doc li a:not(.btn),.doc td a{border-bottom:1.5px so
 .sv-shots img{background:#181b1f}
 .sv-clips{margin-bottom:16px}
 .sv-clips .fig.clip video{aspect-ratio:1280/778}
+.sv-fig{margin:18px 0 10px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg2)}
+.sv-fig .scroll{overflow-x:auto}
+.sv-fig img{display:block;width:100%;min-width:760px;height:auto}
+.sv-fig figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);color:var(--faint);font:500 12px var(--mono)}
+.sv-fig figcaption a{color:var(--accent);border-bottom:1px solid currentColor}

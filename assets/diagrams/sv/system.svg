@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<title id="t">Sorted Vintage: the system</title>
+<desc id="d">A workstation, GitHub and Stripe outside; inside one 16 GB lab host, a kind cluster with a shared platform layer and two environments, sv-dev and sv-prod. In dev the BFF calls Listings and Orders; Orders calls Payments and publishes events to RabbitMQ for Notifications; Stripe events reach Payments through an in-cluster forwarder, with no inbound port.</desc>
+<style>
+  .bg{fill:#f4f5f2}.panel{fill:#fff;stroke:#9aa49e}.bay{fill:#f4f5f2;stroke:#9aa49e;stroke-dasharray:5 4}
+  .svc{fill:#e3f0e7;stroke:#5f9c76}.data{fill:#fff;stroke:#9aa49e}.chip{fill:#eef1ee;stroke:#c3cbc5}
+  .h{fill:#1d2421;font-size:17px;font-weight:600}.h2{fill:#1d2421;font-size:15px;font-weight:600}
+  .b{fill:#1d2421;font-size:13.5px;font-weight:600}.s{fill:#5d6762;font-size:12px}.k{fill:#5d6762;font-size:11px;letter-spacing:.06em}
+  .ar{stroke:#2d6f8f;stroke-width:1.6;fill:none}.ar2{stroke:#2d6f8f;stroke-width:1.6;fill:none;stroke-dasharray:6 4}
+  .al{fill:#2d6f8f;font-size:12px}.hd{fill:#2d6f8f}
+  @media (prefers-color-scheme:dark){
+    .bg{fill:#141917}.panel{fill:#1c2320;stroke:#4b5650}.bay{fill:#171d1a;stroke:#4b5650}
+    .svc{fill:#183a26;stroke:#2f6b45}.data{fill:#1c2320;stroke:#4b5650}.chip{fill:#222a26;stroke:#3a4540}
+    .h,.h2,.b{fill:#e4e9e6}.s,.k{fill:#9aa49e}
+    .ar,.ar2{stroke:#7fbcd8}.al{fill:#7fbcd8}.hd{fill:#7fbcd8}}
+</style>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0 0 10 5 0 10z"/></marker></defs>
+<rect class="bg" width="1200" height="860" rx="14"/>
+<text class="h" x="40" y="44">Sorted Vintage: the system</text>
+<text class="s" x="40" y="66">Five services and the platform that runs them, on one machine, for $0 a month</text>
+
+<!-- Outside the lab -->
+<rect class="panel" x="40" y="92" width="300" height="118" rx="10"/>
+<text class="h2" x="58" y="120">Workstation</text>
+<text class="s" x="58" y="144">Jenkins controller: plans, approvals,</text>
+<text class="s" x="58" y="161">applies and verifies infrastructure</text>
+<text class="s" x="58" y="186">Browser to the lab over an SSH tunnel</text>
+
+<rect class="panel" x="370" y="92" width="470" height="118" rx="10"/>
+<text class="h2" x="388" y="120">GitHub</text>
+<rect class="chip" x="388" y="134" width="96" height="26" rx="5"/><text class="b" x="402" y="152">app repo</text>
+<rect class="chip" x="492" y="134" width="110" height="26" rx="5"/><text class="b" x="506" y="152">gitops repo</text>
+<rect class="chip" x="610" y="134" width="96" height="26" rx="5"/><text class="b" x="625" y="152">infra repo</text>
+<text class="s" x="388" y="183">Actions: test, scan, build arm64, sign with an SBOM</text>
+<text class="s" x="388" y="200">GHCR: the only registry the cluster runs app images from</text>
+
+<rect class="panel" x="870" y="92" width="290" height="118" rx="10"/>
+<text class="h2" x="888" y="120">Stripe, test mode</text>
+<text class="s" x="888" y="144">Connect payments, one sandbox</text>
+<text class="s" x="888" y="161">per environment</text>
+<text class="s" x="888" y="186">No real money</text>
+
+<!-- Lab host -->
+<rect class="panel" x="40" y="262" width="1120" height="568" rx="12"/>
+<text class="h2" x="60" y="292">Lab host</text>
+<text class="s" x="134" y="292">one 16 GB arm64 machine · kind cluster · reachable on loopback only</text>
+
+<text class="k" x="60" y="324">SHARED PLATFORM</text>
+<rect class="chip" x="60" y="334" width="138" height="30" rx="5"/><text class="b" x="74" y="354">Traefik, TLS</text>
+<rect class="chip" x="206" y="334" width="96" height="30" rx="5"/><text class="b" x="220" y="354">Argo CD</text>
+<rect class="chip" x="310" y="334" width="100" height="30" rx="5"/><text class="b" x="324" y="354">Keycloak</text>
+<rect class="chip" x="418" y="334" width="92" height="30" rx="5"/><text class="b" x="432" y="354">Kyverno</text>
+<rect class="chip" x="518" y="334" width="234" height="30" rx="5"/><text class="b" x="532" y="354">Postgres + RabbitMQ operators</text>
+<rect class="chip" x="764" y="334" width="376" height="30" rx="5"/><text class="b" x="778" y="354">Prometheus · Loki · Tempo · Grafana</text>
+
+<!-- sv-dev -->
+<rect class="bay" x="60" y="384" width="720" height="426" rx="10"/>
+<text class="h2" x="78" y="412">sv-dev</text>
+<text class="s" x="136" y="412">deploys on every merge · used all day by a traffic generator</text>
+
+<rect class="chip" x="78" y="430" width="168" height="44" rx="6"/>
+<text class="b" x="92" y="449">Traffic generator</text><text class="s" x="92" y="466">Locust, 50 synthetic buyers</text>
+
+<rect class="svc" x="78" y="540" width="168" height="56" rx="8"/>
+<text class="b" x="92" y="563">BFF</text><text class="s" x="92" y="581">pages, sign-in, checkout</text>
+
+<rect class="svc" x="318" y="440" width="186" height="56" rx="8"/>
+<text class="b" x="332" y="463">Listings</text><text class="s" x="332" y="481">items, photos, search</text>
+<rect class="svc" x="318" y="540" width="186" height="56" rx="8"/>
+<text class="b" x="332" y="563">Orders</text><text class="s" x="332" y="581">holds and sells, once</text>
+<rect class="svc" x="318" y="640" width="186" height="56" rx="8"/>
+<text class="b" x="332" y="663">Payments</text><text class="s" x="332" y="681">charges, webhooks, ledger</text>
+
+<rect class="data" x="560" y="540" width="200" height="56" rx="8"/>
+<text class="b" x="574" y="563">RabbitMQ</text><text class="s" x="574" y="581">order paid, order refunded</text>
+<rect class="svc" x="560" y="440" width="200" height="56" rx="8"/>
+<text class="b" x="574" y="463">Notifications</text><text class="s" x="574" y="481">email, caught by Mailpit</text>
+<rect class="data" x="560" y="640" width="200" height="56" rx="8"/>
+<text class="b" x="574" y="663">Stripe forwarder</text><text class="s" x="574" y="681">stripe listen, from inside</text>
+
+<rect class="data" x="78" y="732" width="300" height="56" rx="8"/>
+<text class="b" x="92" y="755">Postgres</text><text class="s" x="92" y="773">a database per service, WAL to Garage</text>
+<rect class="data" x="396" y="732" width="364" height="56" rx="8"/>
+<text class="b" x="410" y="755">Garage, S3</text><text class="s" x="410" y="773">photos and backups, on disk outside the cluster</text>
+
+<!-- dev arrows -->
+<path class="ar" d="M162 474V536" marker-end="url(#m)"/>
+<path class="ar" d="M246 560C280 560 280 474 314 474" marker-end="url(#m)"/>
+<path class="ar" d="M246 568H314" marker-end="url(#m)"/>
+<path class="ar" d="M411 540V500" marker-end="url(#m)"/><text class="al" x="419" y="524">reserve</text>
+<path class="ar" d="M411 596V636" marker-end="url(#m)"/><text class="al" x="419" y="620">pay</text>
+<path class="ar" d="M504 568H556" marker-end="url(#m)"/><text class="al" x="510" y="560">events</text>
+<path class="ar" d="M660 540V500" marker-end="url(#m)"/>
+<path class="ar" d="M560 668H508" marker-end="url(#m)"/>
+
+<!-- sv-prod -->
+<rect class="bay" x="800" y="384" width="340" height="426" rx="10"/>
+<text class="h2" x="818" y="412">sv-prod</text>
+<text class="s" x="882" y="412">deploys only after approval</text>
+<rect class="svc" x="818" y="432" width="304" height="40" rx="7"/><text class="b" x="832" y="457">BFF, 2 replicas</text>
+<rect class="svc" x="818" y="480" width="148" height="40" rx="7"/><text class="b" x="832" y="505">Listings</text>
+<rect class="svc" x="974" y="480" width="148" height="40" rx="7"/><text class="b" x="988" y="505">Payments</text>
+<rect class="data" x="818" y="528" width="304" height="40" rx="7"/><text class="b" x="832" y="553">Stripe forwarder</text>
+<rect class="data" x="818" y="576" width="304" height="40" rx="7"/><text class="b" x="832" y="601">Postgres · RabbitMQ · Garage · Mailpit</text>
+<rect class="bay" x="818" y="624" width="304" height="58" rx="7"/>
+<text class="b" x="832" y="647">Orders, Notifications</text><text class="s" x="832" y="667">in place at 0 replicas until promoted</text>
+<text class="s" x="818" y="714">The same signed images as dev,</text>
+<text class="s" x="818" y="731">promoted through a pull request that</text>
+<text class="s" x="818" y="748">waits for the owner's approval.</text>
+<text class="s" x="818" y="773">Rolled back by git revert: 2 min 18 s.</text>
+
+<!-- outside to lab -->
+<path class="ar" d="M190 210V258" marker-end="url(#m)"/><text class="al" x="198" y="234">Terraform: plan,</text><text class="al" x="198" y="250">approve, apply</text>
+<path class="ar" d="M548 210C548 270 254 280 254 330" marker-end="url(#m)"/><text class="al" x="420" y="244">Argo CD pulls from Git</text>
+<path class="ar" d="M700 210C700 270 464 280 464 330" marker-end="url(#m)"/><text class="al" x="566" y="300">images, signatures checked</text>
+<path class="ar2" d="M1015 210V232Q1015 240 1007 240H764Q756 240 756 248V368Q756 376 764 376H782Q790 376 790 384V660Q790 668 782 668H764" marker-end="url(#m)"/><text class="al" x="806" y="257">Stripe events, pulled out by stripe listen: no inbound port</text>
+</svg>

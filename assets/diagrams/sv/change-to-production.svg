@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<title id="t">Sorted Vintage: how a change reaches production</title>
+<desc id="d">Three paths, all through Git. An app change goes to dev automatically: pull request checks, build and scan, push and sign, a bot pull request to the gitops repo, Argo CD sync, Kyverno admission. Dev to prod goes through a promotion pull request that waits for the owner's approval; a rollback is a git revert through the same gate, 2 minutes 18 seconds from merge. Infrastructure goes through Jenkins: plan, the owner approves, apply, then the lab is verified.</desc>
+<style>
+  .bg{fill:#f4f5f2}.step{fill:#fff;stroke:#9aa49e}.gate{fill:#e6f0f5;stroke:#2d6f8f;stroke-width:1.6}.lane{fill:none;stroke:#cfd5d0}
+  .n{fill:#2d6f8f;font-size:11px;font-weight:600}.h{fill:#1d2421;font-size:17px;font-weight:600}.k{fill:#5d6762;font-size:11px;letter-spacing:.06em;font-weight:600}
+  .b{fill:#1d2421;font-size:13.5px;font-weight:600}.s{fill:#5d6762;font-size:12px}.g{fill:#2d6f8f;font-size:12px;font-weight:600}
+  .ar{stroke:#5d6762;stroke-width:1.5;fill:none}.ar2{stroke:#2d6f8f;stroke-width:1.5;fill:none;stroke-dasharray:6 4}.hd{fill:#5d6762}.hd2{fill:#2d6f8f}
+  .note{fill:#1d2421;font-size:13px}
+  @media (prefers-color-scheme:dark){
+    .bg{fill:#141917}.step{fill:#1c2320;stroke:#4b5650}.gate{fill:#16303b;stroke:#7fbcd8}.lane{stroke:#2f3833}
+    .n,.g{fill:#7fbcd8}.h,.b,.note{fill:#e4e9e6}.k,.s{fill:#9aa49e}
+    .ar{stroke:#9aa49e}.hd{fill:#9aa49e}.ar2{stroke:#7fbcd8}.hd2{fill:#7fbcd8}}
+</style>
+<defs>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0 0 10 5 0 10z"/></marker>
+  <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd2" d="M0 0 10 5 0 10z"/></marker>
+</defs>
+<rect class="bg" width="1200" height="720" rx="14"/>
+<text class="h" x="40" y="44">How a change reaches production</text>
+<text class="s" x="40" y="66">Git is the only way into the cluster. CI holds no cluster credentials; Argo CD pulls from Git, and Jenkins applies infrastructure.</text>
+<rect class="gate" x="864" y="30" width="18" height="18" rx="4"/><text class="s" x="890" y="44">waits for the owner's approval</text>
+
+<!-- Lane 1 -->
+<text class="k" x="40" y="112">APP CHANGE TO DEV · AUTOMATIC</text>
+<g>
+<rect class="step" x="40" y="124" width="150" height="96" rx="8"/><text class="n" x="54" y="144">1</text><text class="b" x="54" y="166">Pull request</text><text class="s" x="54" y="186">tests, lint,</text><text class="s" x="54" y="202">SonarQube</text>
+<rect class="step" x="204" y="124" width="150" height="96" rx="8"/><text class="n" x="218" y="144">2</text><text class="b" x="218" y="166">Build and scan</text><text class="s" x="218" y="186">arm64 image; Trivy</text><text class="s" x="218" y="202">blocks critical CVEs</text>
+<rect class="step" x="368" y="124" width="150" height="96" rx="8"/><text class="n" x="382" y="144">3</text><text class="b" x="382" y="166">Push and sign</text><text class="s" x="382" y="186">GHCR, cosign keyless</text><text class="s" x="382" y="202">signature and SBOM</text>
+<rect class="step" x="532" y="124" width="150" height="96" rx="8"/><text class="n" x="546" y="144">4</text><text class="b" x="546" y="166">Bot pull request</text><text class="s" x="546" y="186">sets the dev tag in</text><text class="s" x="546" y="202">the gitops repo</text>
+<rect class="step" x="696" y="124" width="150" height="96" rx="8"/><text class="n" x="710" y="144">5</text><text class="b" x="710" y="166">Checks, merge</text><text class="s" x="710" y="186">policy, secrets;</text><text class="s" x="710" y="202">merges when green</text>
+<rect class="step" x="860" y="124" width="140" height="96" rx="8"/><text class="n" x="874" y="144">6</text><text class="b" x="874" y="166">Argo CD syncs</text><text class="s" x="874" y="186">sv-dev pulls the</text><text class="s" x="874" y="202">change from Git</text>
+<rect class="step" x="1014" y="124" width="146" height="96" rx="8"/><text class="n" x="1028" y="144">7</text><text class="b" x="1028" y="166">Kyverno admits</text><text class="s" x="1028" y="186">policies enforced,</text><text class="s" x="1028" y="202">signatures audited</text>
+<path class="ar" d="M190 172H200" marker-end="url(#m)"/><path class="ar" d="M354 172H364" marker-end="url(#m)"/><path class="ar" d="M518 172H528" marker-end="url(#m)"/><path class="ar" d="M682 172H692" marker-end="url(#m)"/><path class="ar" d="M846 172H856" marker-end="url(#m)"/><path class="ar" d="M1000 172H1010" marker-end="url(#m)"/>
+</g>
+<text class="s" x="40" y="244">A vulnerable base image stopped at step 2: 13 critical CVEs, nothing pushed. Every image built on main is signed, and its SBOM attached.</text>
+
+<line class="lane" x1="40" x2="1160" y1="270" y2="270"/>
+
+<!-- Lane 2 -->
+<text class="k" x="40" y="306">DEV TO PROD · WITH APPROVAL</text>
+<rect class="step" x="40" y="318" width="190" height="96" rx="8"/><text class="n" x="54" y="338">1</text><text class="b" x="54" y="360">Run promote</text><text class="s" x="54" y="380">copies dev's image tag</text><text class="s" x="54" y="396">into a prod pull request</text>
+<rect class="gate" x="250" y="318" width="190" height="96" rx="8"/><text class="n" x="264" y="338">2</text><text class="b" x="264" y="360">Approve</text><text class="s" x="264" y="380">prod-gate waits in the</text><text class="s" x="264" y="396">GitHub Environment prod</text>
+<rect class="step" x="460" y="318" width="190" height="96" rx="8"/><text class="n" x="474" y="338">3</text><text class="b" x="474" y="360">Argo CD syncs prod</text><text class="s" x="474" y="380">the same signed image</text><text class="s" x="474" y="396">that ran in dev</text>
+<path class="ar" d="M230 366H246" marker-end="url(#m)"/><path class="ar" d="M440 366H456" marker-end="url(#m)"/>
+
+<rect class="gate" x="730" y="318" width="430" height="96" rx="8"/>
+<text class="b" x="746" y="345">Roll back: git revert, through the same gate</text>
+<text class="g" x="746" y="372">2 min 18 s</text><text class="s" x="820" y="372">from merging the revert to every prod pod</text>
+<text class="s" x="746" y="390">on the previous image; 1 min 55 s of it is Argo CD's</text><text class="s" x="746" y="406">poll of Git. No cluster access needed.</text>
+<path class="ar2" d="M650 366H726" marker-end="url(#m2)"/><text class="g" x="660" y="356">undo</text>
+
+<line class="lane" x1="40" x2="1160" y1="444" y2="444"/>
+
+<!-- Lane 3 -->
+<text class="k" x="40" y="480">INFRASTRUCTURE · THROUGH JENKINS</text>
+<rect class="step" x="40" y="492" width="200" height="96" rx="8"/><text class="n" x="54" y="512">1</text><text class="b" x="54" y="534">Merge to infra</text><text class="s" x="54" y="554">a pull request with</text><text class="s" x="54" y="570">green checks</text>
+<rect class="step" x="270" y="492" width="200" height="96" rx="8"/><text class="n" x="284" y="512">2</text><text class="b" x="284" y="534">Check and plan</text><text class="s" x="284" y="554">fmt, validate, tfsec,</text><text class="s" x="284" y="570">terraform plan</text>
+<rect class="gate" x="500" y="492" width="200" height="96" rx="8"/><text class="n" x="514" y="512">3</text><text class="b" x="514" y="534">Approve the plan</text><text class="s" x="514" y="554">only when the plan</text><text class="s" x="514" y="570">changes something</text>
+<rect class="step" x="730" y="492" width="200" height="96" rx="8"/><text class="n" x="744" y="512">4</text><text class="b" x="744" y="534">Apply</text><text class="s" x="744" y="554">on the lab host, then</text><text class="s" x="744" y="570">wait for healthy apps</text>
+<rect class="step" x="960" y="492" width="200" height="96" rx="8"/><text class="n" x="974" y="512">5</text><text class="b" x="974" y="534">Verify the lab</text><text class="s" x="974" y="554">the sprint's verify script,</text><text class="s" x="974" y="570">on every build</text>
+<path class="ar" d="M240 540H266" marker-end="url(#m)"/><path class="ar" d="M470 540H496" marker-end="url(#m)"/><path class="ar" d="M700 540H726" marker-end="url(#m)"/><path class="ar" d="M930 540H956" marker-end="url(#m)"/>
+
+<line class="lane" x1="40" x2="1160" y1="618" y2="618"/>
+<text class="note" x="40" y="650">The same Kyverno policies run twice: in CI on every gitops pull request, and at admission in the cluster.</text>
+<text class="note" x="40" y="674">Rebuilt from an empty host to a working purchase in 24 minutes, from these repositories alone.</text>
+</svg>
